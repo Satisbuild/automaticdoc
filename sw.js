@@ -7,7 +7,7 @@
 //   caches ALDRIG - et spil må ikke få en gammel cloud-save serveret, når man er offline.
 
 // <precache> (genereret af tools/update-sw.js - rediger ikke i hånden)
-const VERSION = '2fdbece3e0';
+const VERSION = '868ca5c875';
 const PRECACHE = [
   "/",
   "/Automatikteknikker.ico",
