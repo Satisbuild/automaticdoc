@@ -24,7 +24,7 @@ Alle adresser er hentet fra stationernes egne afspillere/CDN'er og afprøvet (no
 - **Radio Viborg**: `https://netradio.radioviborg.dk/vib11d` (fra radioviborg.dk).
 - **Radio VLR (Vejle)**: `https://netradio.vlr.dk/vlr8d` – Trekantområdet-udgaven fra vlr.dk.
 
-Holder en stream op med at virke, viser radioen en fejlbesked med "Prøv igen", og de andre stationer virker stadig.
+Holder en stream op med at virke (fx når man kører gennem et hul uden dækning), prøver radioen selv at forbinde igen – igen og igen, indtil den spiller, eller du trykker pause. Du skal altså ikke trykke på noget, mens du kører bil.
 Ret blot adressen i `js/stations.js`.
 
 ## Gemte indstillinger

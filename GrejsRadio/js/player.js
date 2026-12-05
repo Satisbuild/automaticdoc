@@ -4,27 +4,31 @@
  *
  * Tilstande (state):
  *   idle     Ingen station valgt
- *   loading  Streamen indlæses / genopretter forbindelsen
+ *   loading  Streamen indlæses / genopretter forbindelsen (også automatisk efter et udfald)
  *   playing  Spiller
  *   paused   Pauset (eller stoppet)
- *   error    Noget gik galt – message forklarer hvad, og retry() prøver igen
+ *   error    Noget gik galt, som ikke kan løses ved at prøve igen (fx et lydformat, browseren ikke kan)
+ *
+ * Mister radioen forbindelsen, prøver den selv igen – igen og igen – indtil den kører,
+ * eller brugeren trykker pause. Så skal man ikke trykke på noget, mens man fx kører bil.
  */
 (function () {
   'use strict';
 
   var LOAD_TIMEOUT = 15000;   // så længe venter vi på, at en station starter
-  var STALL_TIMEOUT = 20000;  // så længe må en stream "hænge", før vi melder fejl
+  var STALL_TIMEOUT = 20000;  // så længe må en stream "hænge", før vi forbinder igen
+  var RETRY_DELAYS = [1000, 3000, 5000, 10000]; // ventetid mellem forsøg; derefter hvert 10. sekund
 
   var MSG = {
-    offline: 'Ingen internetforbindelse. Radioen prøver igen, når du er online.',
-    timeout: 'Stationen svarer ikke lige nu. Prøv igen om lidt, eller vælg en anden station.',
-    lost: 'Forbindelsen til stationen blev afbrudt.',
-    network: 'Der opstod et problem med forbindelsen til stationen.',
-    decode: 'Streamen kunne ikke afspilles.',
-    unavailable: 'Stationen kan ikke afspilles lige nu. Den kan være nede, eller din browser understøtter ikke formatet.',
+    offline: 'Ingen internet – venter på forbindelse …',
+    timeout: 'Stationen svarer ikke – prøver igen …',
+    lost: 'Forbindelsen blev afbrudt – prøver igen …',
+    network: 'Problem med forbindelsen – prøver igen …',
+    decode: 'Streamen hakkede – prøver igen …',
+    unavailable: 'Stationen svarer ikke – prøver igen …',
     format: 'Din browser kan ikke afspille denne stations lydformat. Prøv en anden browser.',
     blocked: 'Tryk på afspil for at starte radioen.',
-    generic: 'Stationen kunne ikke startes.'
+    generic: 'Stationen kunne ikke startes – prøver igen …'
   };
 
   function RadioPlayer(audio) {
@@ -38,6 +42,8 @@
     this.retryWhenOnline = false;
     this.reqId = 0;             // tæller, så svar fra gamle forsøg ignoreres
     this.timer = null;
+    this.retryTimer = null;     // planlagt automatisk genforsøg
+    this.attempts = 0;          // antal genforsøg i træk
     this.listeners = [];
     this._bind();
   }
@@ -64,12 +70,24 @@
     if (autoplay) {
       this.play();
     } else if (!same) {
+      this.reqId++;
+      this.wantPlay = false;
+      this._clearTimer();
+      this._clearRetry();
       this._stop();
       this._set('paused', 'Klar til at spille');
     }
   };
 
+  /** Brugeren trykker afspil: start forfra med en frisk tæller for genforsøg. */
   RadioPlayer.prototype.play = function () {
+    if (!this.station) return;
+    this.attempts = 0;
+    this._clearRetry();
+    this._connect(false);
+  };
+
+  RadioPlayer.prototype._connect = function (isRetry) {
     if (!this.station) return;
     var self = this;
     var id = ++this.reqId;
@@ -81,19 +99,17 @@
       this._set('error', MSG.format, false);
       return;
     }
+
+    this.wantPlay = true;
     if (navigator.onLine === false) {
-      this.wantPlay = false;
-      this.retryWhenOnline = true;
-      this._stop();
-      this._set('error', MSG.offline, true);
+      this._reconnect(MSG.offline);
       return;
     }
 
-    this.wantPlay = true;
     this.retryWhenOnline = false;
     // Det er live-radio: start altid streamen forfra, så man lytter "nu" og ikke fra en gammel buffer.
     this.audio.src = this.url;
-    this._set('loading', 'Indlæser …');
+    if (!isRetry) this._set('loading', 'Indlæser …');
     this._startTimer(LOAD_TIMEOUT, MSG.timeout);
 
     var p = this.audio.play();
@@ -102,16 +118,15 @@
         if (id !== self.reqId) return;               // et nyere forsøg har overtaget
         if (err && err.name === 'AbortError') return; // afbrudt af stationsskift
         self._clearTimer();
-        self.wantPlay = false;
         if (err && err.name === 'NotAllowedError') {
+          self.wantPlay = false;
+          self._clearRetry();
           self._stop();
           self._set('paused', MSG.blocked, false);
         } else if (err && err.name === 'NotSupportedError') {
-          self._stop();
-          self._set('error', MSG.unavailable, true);
+          self._reconnect(MSG.unavailable);
         } else {
-          self._stop();
-          self._set('error', MSG.generic, true);
+          self._reconnect(MSG.generic);
         }
       });
     }
@@ -121,7 +136,9 @@
     this.reqId++;
     this.wantPlay = false;
     this.retryWhenOnline = false;
+    this.attempts = 0;
     this._clearTimer();
+    this._clearRetry();
     // Kun pause (ikke fjerne kilden), så telefonens mediekontrol bliver på låseskærmen.
     this.audio.pause();
     this._set(this.station ? 'paused' : 'idle');
@@ -153,12 +170,26 @@
     }
   };
 
-  RadioPlayer.prototype._fail = function (message, canRetry) {
+  /** Forbindelsen svigtede: vis hvad der skete, og prøv automatisk igen om lidt – uden ende. */
+  RadioPlayer.prototype._reconnect = function (message) {
+    var self = this;
     this.reqId++;
-    this.wantPlay = false;
+    this.wantPlay = true;
     this._clearTimer();
+    this._clearRetry();
     this._stop();
-    this._set('error', message, canRetry !== false);
+    if (navigator.onLine === false) this.retryWhenOnline = true;
+    var delay = RETRY_DELAYS[Math.min(this.attempts, RETRY_DELAYS.length - 1)];
+    this.attempts++;
+    this._set('loading', message);
+    this.retryTimer = setTimeout(function () {
+      self.retryTimer = null;
+      if (self.wantPlay) self._connect(true);
+    }, delay);
+  };
+
+  RadioPlayer.prototype._clearRetry = function () {
+    if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
   };
 
   RadioPlayer.prototype._startTimer = function (ms, message) {
@@ -167,8 +198,7 @@
     this.timer = setTimeout(function () {
       self.timer = null;
       if (!self.wantPlay) return;
-      if (navigator.onLine === false) self.retryWhenOnline = true;
-      self._fail(navigator.onLine === false ? MSG.offline : message);
+      self._reconnect(navigator.onLine === false ? MSG.offline : message);
     }, ms);
   };
 
@@ -183,6 +213,7 @@
     a.addEventListener('playing', function () {
       if (!self.wantPlay) return;
       self._clearTimer();
+      self.attempts = 0;
       self._set('playing');
     });
 
@@ -209,23 +240,22 @@
 
     // En livestream må ikke "slutte" – sker det, er forbindelsen røget.
     a.addEventListener('ended', function () {
-      if (self.wantPlay) self._fail(MSG.lost);
+      if (self.wantPlay) self._reconnect(MSG.lost);
     });
 
     a.addEventListener('error', function () {
       if (!self.wantPlay || !a.getAttribute('src')) return; // fejl fra en kilde, vi selv har fjernet
       var code = a.error ? a.error.code : 0;
       if (navigator.onLine === false) {
-        self.retryWhenOnline = true;
-        self._fail(MSG.offline);
+        self._reconnect(MSG.offline);
       } else if (code === 2) {
-        self._fail(MSG.network);
+        self._reconnect(MSG.network);
       } else if (code === 3) {
-        self._fail(MSG.decode);
+        self._reconnect(MSG.decode);
       } else if (code === 4) {
-        self._fail(MSG.unavailable);
+        self._reconnect(MSG.unavailable);
       } else {
-        self._fail(MSG.generic);
+        self._reconnect(MSG.generic);
       }
     });
 
@@ -234,9 +264,11 @@
     });
 
     window.addEventListener('online', function () {
-      if (self.retryWhenOnline && self.station) {
+      // Nettet er tilbage: vent ikke på næste planlagte forsøg, men forbind med det samme.
+      if (self.retryWhenOnline && self.wantPlay && self.station) {
         self.retryWhenOnline = false;
-        self.play();
+        self._clearRetry();
+        self._connect(true);
       }
     });
   };
