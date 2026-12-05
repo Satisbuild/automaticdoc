@@ -1,0 +1,164 @@
+/* Tilpasning til mindre skærme og reduceret bevægelse. */
+
+@media (max-width: 1280px) {
+  .game-body.chat-open {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .game-body.chat-open .game-chat {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    top: auto;
+    width: min(360px, calc(100vw - 24px));
+    z-index: 30;
+    box-shadow: var(--shadow-lg);
+  }
+  .game-body.chat-open .game-chat .chat {
+    height: min(460px, calc(100vh - 140px));
+  }
+  .game-body {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1080px) {
+  .game-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .game-stage {
+    grid-template-columns: 1fr;
+  }
+  .action-panel {
+    position: static;
+  }
+  .lobby-layout {
+    grid-template-columns: 1fr;
+  }
+  .lobby-side {
+    position: static;
+  }
+  .lobby-side .chat {
+    height: 380px;
+  }
+}
+
+@media (max-width: 860px) {
+  main {
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+  }
+  .info-strip {
+    grid-template-columns: 1fr;
+  }
+  .game-body,
+  .game-body.chat-open {
+    grid-template-columns: 1fr;
+  }
+  .game-sidebar {
+    position: static;
+    order: 2;
+  }
+  .game-stage {
+    order: 1;
+  }
+  .game-players {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .game-player {
+    flex: 1 1 200px;
+  }
+  .game-topbar {
+    flex-wrap: wrap;
+  }
+  .game-status {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .gw-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .choice-grid {
+    grid-template-columns: 1fr;
+  }
+  .avatar-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  .back-link span,
+  .brand span {
+    display: none;
+  }
+  .net-status .net-label {
+    display: none;
+  }
+  .net-status {
+    padding: 8px;
+  }
+  .profile-chip {
+    padding-right: 3px;
+  }
+  .profile-chip .profile-name {
+    display: none;
+  }
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+  .input-row {
+    flex-wrap: wrap;
+  }
+  .input-row .btn {
+    flex: 1;
+  }
+  .invite-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lobby-head {
+    flex-wrap: wrap;
+  }
+  .lobby-art {
+    display: none;
+  }
+  .card {
+    padding: var(--space-4);
+  }
+  .game-title-art {
+    display: none;
+  }
+  .board-wrap {
+    padding: 6px;
+    border-radius: var(--radius);
+  }
+  .gw-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gw-name {
+    font-size: 0.7rem;
+  }
+  .die {
+    --die-size: 54px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

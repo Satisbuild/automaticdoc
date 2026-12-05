@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GrejsAlley – Brætspil</title>
+  <meta name="description" content="Spil Ludo, Hvem er hvem, Backgammon og flere klassiske brætspil med dine venner – direkte i browseren." />
+  <meta name="theme-color" content="#0f1514" />
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="css/braetspil.css" />
+  <link rel="stylesheet" href="css/lobby.css" />
+  <link rel="stylesheet" href="css/games.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-view="home">
+  <a class="skip-link" href="#main">Spring til indhold</a>
+
+  <header class="app-header">
+    <a class="back-link" href="../GREJSALLEY.html" title="Tilbage til GrejsAlley">← <span>GrejsAlley</span></a>
+    <a class="brand" id="brandLink" href="./" aria-label="Brætspil – forside">
+      <img src="assets/icons/favicon.svg" alt="" width="32" height="32" />
+      <span>GrejsAlley <b>Brætspil</b></span>
+    </a>
+    <div class="header-actions">
+      <button id="netStatus" class="net-status" type="button" data-state="connecting" aria-live="polite">
+        <i aria-hidden="true"></i><span class="net-label">Forbinder…</span>
+      </button>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="Lyd til/fra">🔊</button>
+      <button id="profileBtn" class="profile-chip" type="button" aria-label="Rediger din profil"></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- FORSIDE -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">GrejsAlley præsenterer</p>
+          <h1>GrejsAlley – Brætspil</h1>
+          <p class="lead">Saml gutterne, vælg et spil, og lad kampen begynde.</p>
+        </div>
+        <form id="joinForm" class="join-card card" autocomplete="off">
+          <label class="field-label" for="joinCode">Har du fået en lobbykode?</label>
+          <div class="input-row">
+            <input id="joinCode" class="input input-mono" type="text" placeholder="GREJS-XXXX-XXXX" spellcheck="false" />
+            <button id="joinBtn" class="btn btn-gold" type="submit">Deltag i lobby</button>
+          </div>
+          <p class="muted small">Du kan også indsætte hele invitationslinket.</p>
+        </form>
+      </div>
+
+      <div id="restoreBanner" class="banner banner--gold" hidden></div>
+
+      <h2 class="section-title">Vælg et spil</h2>
+      <div id="gameGrid" class="game-grid"></div>
+
+      <section class="info-strip">
+        <div class="card">
+          <h2 class="card-title">Din statistik</h2>
+          <div id="stats" class="stats"></div>
+        </div>
+        <div class="card privacy">
+          <h2 class="card-title">Privatliv og forbindelse</h2>
+          <p class="small">Dit navn, din avatar, lydindstillinger og statistik gemmes <strong>kun lokalt i din browser</strong> (localStorage). Der er ingen konti, ingen database og ingen egen server.</p>
+          <p class="small">For at browserne kan finde hinanden, bruges <strong>PeerJS Cloud</strong> som signaleringstjeneste. Selve spillet sendes derefter direkte mellem jeres browsere via WebRTC – på nogle netværk via et TURN-relæ.</p>
+          <button id="resetBtn" class="btn btn-sm btn-ghost" type="button">Nulstil lokale data</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="view-lobby" class="view" hidden></section>
+
+    <!-- SPIL -->
+    <section id="view-game" class="view" hidden></section>
+  </main>
+
+  <footer class="app-footer">
+    <span>GrejsAlley Brætspil · lavet til spil med venner</span>
+    <a href="../GREJSALLEY.html">Tilbage til GrejsAlley</a>
+  </footer>
+
+  <dialog id="modal" class="modal"></dialog>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- PeerJS – fast version med integritetstjek (opdatér PEERJS_VERSION i js/config.js samtidig) -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"
+          integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu"
+          crossorigin="anonymous"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

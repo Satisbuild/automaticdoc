@@ -1,0 +1,9 @@
+{
+  "name": "grejsalley-braetspil",
+  "private": true,
+  "type": "module",
+  "description": "GrejsAlley Brætspil – statisk side. package.json findes kun, så Node kan køre regel-testene som ES-moduler.",
+  "scripts": {
+    "test": "node tests/run-tests.js"
+  }
+}
