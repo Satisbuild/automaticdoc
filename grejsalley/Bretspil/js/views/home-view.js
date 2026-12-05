@@ -7,7 +7,9 @@ import { storage } from '../storage.js';
 export function renderGameGrid(container, { onPlay }) {
   clear(container);
   const last = storage.getSettings().lastGame;
-  for (const g of GAMES) {
+  // Spilbare spil først (stabil sortering bevarer rækkefølgen i registret).
+  const sorted = [...GAMES].sort((a, b) => (a.status !== 'ready') - (b.status !== 'ready'));
+  for (const g of sorted) {
     const ready = g.status === 'ready';
     const card = h('article', { class: `game-card${ready ? '' : ' is-soon'}`, style: { '--accent': g.accent } },
       h('div', { class: 'game-card-art', html: g.art }),

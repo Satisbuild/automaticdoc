@@ -88,10 +88,11 @@ export const GAMES = [
     name: 'GrejsSkat',
     type: 'Kortspil',
     players: '3',
-    desc: 'Klassisk Skat for tre med budrunde, kontrakter og stik. Dine kort ser kun du.',
+    desc: 'Klassisk Skat for tre med reizning, hånd og skat, kulør, grand og null – efter de internationale regler. Dine kort ser kun du.',
     art: ART.skat,
     accent: '#2fbf9b',
-    status: 'soon',
+    status: 'ready',
+    load: () => import('./skat/skat.js'),
   },
   {
     id: 'grejsmatador',

@@ -14,19 +14,34 @@ export function createUI(root, api) {
   let guessMode = false;
   const draft = { text: '', question: QUESTIONS[0].id, focus: false };
 
-  const grid = h('div', { class: 'gw-grid', role: 'list' });
+  // Modstanderens røde bræt (bagerst): man ser kun bagsiden af de rammer, der står op.
+  const oppLabel = h('div', { class: 'gw-tray-label' });
+  const oppGrid = h('div', { class: 'gw-tray-grid', 'aria-hidden': 'true' });
+  const oppSlots = CHARACTERS.map(() => {
+    const el = h('span', { class: 'gw-oslot' }, h('span', { class: 'gw-otile' }, h('i', {}, '?')));
+    oppGrid.append(el);
+    return el;
+  });
+  const oppTray = h('div', { class: 'gw-tray gw-tray--opp' }, oppGrid);
+
+  // Dit blå bræt (forrest): rammer med portræt og gult navneskilt, der kan vippes ned.
+  const grid = h('div', { class: 'gw-tray-grid', role: 'list', 'aria-label': 'Dit bræt' });
   const cards = CHARACTERS.map((c) => {
-    const btn = h('button', { class: 'gw-card', type: 'button', role: 'listitem', 'aria-label': c.name },
-      h('span', { class: 'gw-card-inner' },
-        h('span', { class: 'gw-face' }, portrait(c), h('span', { class: 'gw-name' }, c.name)),
-        h('span', { class: 'gw-back', 'aria-hidden': 'true' }, 'G')));
+    const btn = h('button', { class: 'gw-slot', type: 'button', role: 'listitem', 'aria-label': c.name },
+      h('span', { class: 'gw-flat', 'aria-hidden': 'true' }),
+      h('span', { class: 'gw-frame' },
+        h('span', { class: 'gw-photo' }, portrait(c)),
+        h('span', { class: 'gw-plate' }, c.name)));
     btn.addEventListener('click', () => onCard(c.id));
     grid.append(btn);
     return btn;
   });
+  const myLabel = h('div', { class: 'gw-tray-label gw-tray-label--mine' });
+  const myTray = h('div', { class: 'gw-tray gw-tray--mine' }, grid, h('span', { class: 'gw-tray-brand', 'aria-hidden': 'true' }, 'Hvem er hvem'));
 
   const panel = h('div', { class: 'action-panel gw-panel' });
-  root.append(h('div', { class: 'board-wrap gw-board' }, grid), panel);
+  root.append(h('div', { class: 'board-wrap gw-board' },
+    h('div', { class: 'gw-scene' }, oppLabel, oppTray, myTray, myLabel)), panel);
 
   function onCard(id) {
     if (!pub) return;
@@ -58,13 +73,22 @@ export function createUI(root, api) {
     const elim = new Set(priv?.eliminated || []);
     const reveal = pub.roundResult?.secrets;
     cards.forEach((btn, id) => {
-      btn.classList.toggle('down', elim.has(id) && pub.phase !== 'choose');
+      const down = elim.has(id) && pub.phase !== 'choose';
+      btn.classList.toggle('down', down);
+      btn.setAttribute('aria-label', `${CHARACTERS[id].name}${down ? ' (vendt ned)' : ''}`);
       btn.classList.toggle('picked', pub.phase === 'choose' && picked === id && priv?.secret === null);
       btn.classList.toggle('mine', priv?.secret === id);
       btn.classList.toggle('guessable', guessMode && !elim.has(id));
       btn.classList.toggle('revealed', !!reveal && reveal[oppId()] === id);
     });
     grid.classList.toggle('guess-mode', guessMode);
+
+    // Modstanderens bræt
+    const opp = oppId();
+    const oppDown = new Set(pub.phase === 'choose' ? [] : pub.boards?.[opp] || []);
+    oppSlots.forEach((el, id) => el.classList.toggle('up', !oppDown.has(id)));
+    oppLabel.textContent = `${api.nameOf(opp)}s bræt · ${pub.phase === 'choose' ? CHARACTERS.length : pub.remaining[opp]} tilbage`;
+    myLabel.textContent = `Dit bræt · ${pub.phase === 'choose' ? CHARACTERS.length : pub.remaining[api.myId]} tilbage`;
   }
 
   function secretBox() {

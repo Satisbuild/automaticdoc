@@ -11,6 +11,7 @@ const { HostSession, GuestSession } = await import('../js/network/lobby-manager.
 const { MSG, makeMessage } = await import('../js/network/message-protocol.js');
 const ludo = (await import('../js/games/ludo/ludo.js')).default;
 const gw = (await import('../js/games/hvem-er-hvem/guesswho.js')).default;
+const skat = (await import('../js/games/skat/skat.js')).default;
 
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 
@@ -170,6 +171,27 @@ await test('Private data sendes kun til den rette spiller', async () => {
   assert.equal(host.view.game.priv.secret, 17);
   const leaked = seen.some((s) => /"secret":17/.test(s) || /"secrets"/.test(s));
   assert.equal(leaked, false, 'værtens hemmelige figur blev aldrig sendt til gæsten');
+});
+
+await test('Skat: ingen modtager andres kort eller skatten', async () => {
+  const { host, guests } = await setupLobby(skat, ['Anna', 'Bo']);
+  const seen = [];
+  const hostSide = guests[0].link.conn.other;
+  const orig = hostSide.send;
+  hostSide.send = (data) => {
+    seen.push(JSON.stringify(data));
+    orig(data);
+  };
+  guests.forEach((g) => g.setReady(true));
+  await tick(20);
+  host.startGame();
+  await tick(30);
+  const me = guests[0].view.myId;
+  const st = host.state;
+  assert.deepEqual(guests[0].view.game.priv.hand.sort(), st.hands[me].slice().sort());
+  const others = [...st.players.filter((p) => p !== me).flatMap((p) => st.hands[p]), ...st.skat];
+  const leaked = others.filter((c) => seen.some((s) => s.includes(`"${c}"`)));
+  assert.deepEqual(leaked, [], 'fremmede kort/skat blev aldrig sendt til gæsten');
 });
 
 await test('Fuld lobby og spil i gang afviser nye spillere', async () => {

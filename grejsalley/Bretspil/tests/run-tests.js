@@ -8,6 +8,7 @@ import * as ludo from '../js/games/ludo/ludo-rules.js';
 import * as gw from '../js/games/hvem-er-hvem/guesswho-rules.js';
 import { CHARACTERS, QUESTIONS } from '../js/games/hvem-er-hvem/characters.js';
 import * as bg from '../js/games/backgammon/backgammon-rules.js';
+import * as skat from '../js/games/skat/skat-rules.js';
 import { validateMessage, makeMessage, MSG } from '../js/network/message-protocol.js';
 import { normalizeRoomId, isValidRoomId } from '../js/network/peer-manager.js';
 
@@ -193,6 +194,8 @@ test('HvemErHvem: automatisk svar, tur skifter, fritekst og gæt', () => {
   s = must(gw.applyAction(s, 'A', { type: 'toggle', charId: 5 }));
   assert.deepEqual(gw.getPrivateState(s, 'A').eliminated, [5]);
   assert.equal(gw.getPublicState(s).remaining.A, 23);
+  assert.deepEqual(gw.getPublicState(s).boards, { A: [5], B: [] }, 'modstanderen ser hvilke rammer der er vendt ned');
+  assert.equal(JSON.stringify(gw.getPublicState(s)).includes('secrets'), false, 'hemmeligheder er ikke offentlige under runden');
   s = must(gw.applyAction(s, 'A', { type: 'guess', charId: 1 }));
   assert.equal(s.phase, 'roundOver');
   assert.equal(s.scores.A, 1);
@@ -339,6 +342,196 @@ test('Backgammon: tilfældige spil til ende uden fejl', () => {
       steps++;
     }
     assert.notEqual(s.matchWinner, null, 'kampen sluttede');
+  }
+});
+
+/* ============================== SKAT ============================== */
+
+const P3 = [...P2, { id: 'C', name: 'Cille' }];
+const skatSettings = { ...defaultSettings(skat.rules), randomStart: false };
+// dealer = index 0 (A) → forhånd B, mellemhånd C, baghånd A
+
+test('Skat: uddeling 10/10/10 + 2 i skat, 32 forskellige kort', () => {
+  const s = skat.setup(P3, skatSettings, cryptoRng);
+  const all = [...s.hands.A, ...s.hands.B, ...s.hands.C, ...s.skat];
+  assert.equal(all.length, 32);
+  assert.equal(new Set(all).size, 32);
+  assert.deepEqual(skat.positions(s), { forehand: 'B', middlehand: 'C', rearhand: 'A' });
+  assert.equal(s.turn, 'C', 'mellemhånd byder først');
+});
+
+test('Skat: kortenes rang og stik', () => {
+  assert.equal(skat.trickWinnerIndex(['HA', 'H10', 'DJ'], 'C'), 2, 'bonde er trumf');
+  assert.equal(skat.trickWinnerIndex(['DJ', 'CJ', 'CA'], 'C'), 1, 'klør bonde højest');
+  assert.equal(skat.trickWinnerIndex(['H7', 'HA', 'SA'], 'grand'), 1, 'grand: kun bonder trumf');
+  assert.equal(skat.trickWinnerIndex(['H10', 'HJ', 'HK'], 'null'), 2, 'null: 10 < B < D < K');
+  assert.equal(skat.trickWinnerIndex(['C7', 'S7', 'H7'], 'C'), 0, 'kulørtrumf');
+  assert.equal(skat.trickWinnerIndex(['H9', 'C7', 'H8'], 'C'), 1, 'trumf stikker');
+});
+
+test('Skat: bekendelsespligt – bonde hører til trumf', () => {
+  // Hjerter spilles ud i klør: HJ er trumf og må ikke bruges til at bekende hjerter.
+  assert.deepEqual(skat.legalCards(['HJ', 'S7', 'CA'], ['H7'], 'C').sort(), ['CA', 'HJ', 'S7'].sort());
+  assert.deepEqual(skat.legalCards(['HJ', 'H8', 'CA'], ['H7'], 'C'), ['H8']);
+  assert.deepEqual(skat.legalCards(['HJ', 'H8', 'CA'], ['C7'], 'C').sort(), ['CA', 'HJ'].sort());
+  assert.deepEqual(skat.legalCards(['HJ', 'H8', 'CA'], ['H7'], 'null').sort(), ['H8', 'HJ'].sort());
+});
+
+test('Skat: matadorer med og uden', () => {
+  assert.deepEqual(skat.matadors(['CJ', 'SJ', 'HJ', 'CA', 'C10'], 'C'), { with: true, count: 3 });
+  assert.deepEqual(skat.matadors(['HJ', 'DJ', 'CA'], 'C'), { with: false, count: 2 });
+  assert.deepEqual(skat.matadors(['CJ', 'SJ', 'HJ', 'DJ', 'CA', 'C10', 'CK'], 'C'), { with: true, count: 7 });
+  assert.deepEqual(skat.matadors(['CJ', 'SJ', 'HJ', 'DJ'], 'grand'), { with: true, count: 4 });
+});
+
+test('Skat: reizning – mellemhånd mod forhånd, så baghånd', () => {
+  let s = skat.setup(P3, skatSettings, cryptoRng);
+  assert.equal(skat.applyAction(s, 'B', { type: 'bid', value: 18 }).ok, false, 'forhånd byder ikke først');
+  s = must(skat.applyAction(s, 'C', { type: 'bid', value: 18 }));
+  assert.equal(s.turn, 'B');
+  s = must(skat.applyAction(s, 'B', { type: 'hold' }));
+  assert.equal(skat.applyAction(s, 'C', { type: 'bid', value: 18 }).ok, false, 'skal byde højere');
+  s = must(skat.applyAction(s, 'C', { type: 'bid', value: 20 }));
+  s = must(skat.applyAction(s, 'B', { type: 'pass' }));
+  // Baghånd (A) byder nu mod C, som står på 20.
+  assert.equal(s.turn, 'A');
+  s = must(skat.applyAction(s, 'A', { type: 'bid', value: 22 }));
+  s = must(skat.applyAction(s, 'C', { type: 'pass' }));
+  assert.equal(s.phase, 'skat');
+  assert.equal(s.declarer, 'A');
+  assert.equal(s.bidValue, 22);
+});
+
+test('Skat: alle passer → ingen point; forhånd kan spille for 18', () => {
+  let s = skat.setup(P3, skatSettings, cryptoRng);
+  s = must(skat.applyAction(s, 'C', { type: 'pass' }));
+  s = must(skat.applyAction(s, 'A', { type: 'pass' }));
+  assert.equal(s.turn, 'B');
+  const played = must(skat.applyAction(s, 'B', { type: 'bid', value: 18 }));
+  assert.equal(played.declarer, 'B');
+  s = must(skat.applyAction(s, 'B', { type: 'pass' }));
+  assert.equal(s.phase, 'roundOver');
+  assert.equal(s.roundResult.passed, true);
+  assert.deepEqual(Object.values(s.scores), [0, 0, 0]);
+});
+
+/** Sætter en kendt uddeling op, hvor A er spilfører. */
+function skatFixed(hands, skatCards, bid = 18) {
+  const s = skat.setup(P3, skatSettings, cryptoRng);
+  s.hands = { A: hands.A.slice(), B: hands.B.slice(), C: hands.C.slice() };
+  s.skat = skatCards.slice();
+  s.phase = 'skat';
+  s.declarer = 'A';
+  s.bidValue = bid;
+  s.turn = 'A';
+  return s;
+}
+
+const FIXED = {
+  A: ['CJ', 'SJ', 'HJ', 'DJ', 'CA', 'C10', 'CK', 'CQ', 'C9', 'C8'],
+  B: ['SA', 'S10', 'SK', 'SQ', 'S9', 'S8', 'S7', 'HA', 'H10', 'HK'],
+  C: ['DA', 'D10', 'DK', 'DQ', 'D9', 'D8', 'D7', 'HQ', 'H9', 'H8'],
+};
+
+test('Skat: tag skat, læg to, meld – hemmeligheder sendes ikke', () => {
+  let s = skatFixed(FIXED, ['C7', 'H7']);
+  assert.equal(skat.getPrivateState(s, 'B').hand.length, 10);
+  assert.ok(!JSON.stringify(skat.getPublicState(s)).includes('"hands"'), 'ingen hænder i offentlig tilstand');
+  s = must(skat.applyAction(s, 'A', { type: 'pickup' }));
+  assert.equal(s.hands.A.length, 12);
+  assert.equal(skat.applyAction(s, 'A', { type: 'discard', cards: ['CJ'] }).ok, false);
+  s = must(skat.applyAction(s, 'A', { type: 'discard', cards: ['H7', 'C8'] }));
+  assert.deepEqual(skat.getPrivateState(s, 'A').ownSkat, ['H7', 'C8']);
+  assert.equal(skat.getPrivateState(s, 'B').ownSkat, null);
+  assert.equal(skat.applyAction(s, 'A', { type: 'declare', game: 'C', schneider: true }).ok, false, 'ansagt kræver håndspil');
+  s = must(skat.applyAction(s, 'A', { type: 'declare', game: 'C' }));
+  assert.equal(s.phase, 'play');
+  assert.equal(s.turn, 'B', 'forhånd spiller ud');
+});
+
+/** Spil resten af runden med første lovlige kort. */
+function playOut(s) {
+  while (s.phase === 'play') {
+    const hand = s.hands[s.turn];
+    const card = skat.legalCards(hand, s.trick.map((t) => t.card), s.game)[0];
+    s = must(skat.applyAction(s, s.turn, { type: 'play', card }));
+  }
+  return s;
+}
+
+test('Skat: hele runde – klør med 11, korrekt spilværdi', () => {
+  let s = skatFixed(FIXED, ['C7', 'H7']);
+  s = must(skat.applyAction(s, 'A', { type: 'hand' }));
+  s = must(skat.applyAction(s, 'A', { type: 'declare', game: 'C' }));
+  s = playOut(s);
+  const r = s.roundResult;
+  assert.equal(r.matadors.count, 11, 'alle 11 matadorer (C7 i skat tæller med)');
+  assert.ok(r.won);
+  // A tager ikke nødvendigvis alle stik med "første lovlige kort"; tjek at værdien passer til resultatet.
+  const schneider = r.declarerPoints >= 90 || r.declarerPoints <= 30;
+  const schwarz = r.declarerTricks === 10 || r.declarerTricks === 0;
+  const expected = 12 * (11 + 1 + 1 + (schneider ? 1 : 0) + (schwarz ? 1 : 0));
+  assert.equal(r.value, expected);
+  assert.equal(s.scores.A, expected);
+  assert.equal(r.declarerPoints + [...s.won.B, ...s.won.C].reduce((a, c) => a + skat.cardPoints(c), 0), 120, '120 point i alt');
+});
+
+test('Skat: overbudt spil er tabt med dobbelt værdi', () => {
+  let s = skatFixed(FIXED, ['C7', 'H7'], 264);
+  s = must(skat.applyAction(s, 'A', { type: 'hand' }));
+  s = must(skat.applyAction(s, 'A', { type: 'declare', game: 'D' })); // ruder: uden … lav værdi
+  s = playOut(s);
+  assert.equal(s.roundResult.overbid, true);
+  assert.equal(s.roundResult.won, false);
+  assert.equal(s.roundResult.value, 9 * Math.ceil(264 / 9));
+  assert.equal(s.scores.A, -2 * s.roundResult.value);
+});
+
+test('Skat: null tabes ved første stik til spilføreren, og null skal dække buddet', () => {
+  let s = skatFixed(FIXED, ['C7', 'H7'], 30);
+  s = must(skat.applyAction(s, 'A', { type: 'pickup' }));
+  s = must(skat.applyAction(s, 'A', { type: 'discard', cards: ['C7', 'H7'] }));
+  assert.equal(skat.applyAction(s, 'A', { type: 'declare', game: 'null' }).ok, false, 'null (23) < bud 30');
+  s = must(skat.applyAction(s, 'A', { type: 'declare', game: 'null', ouvert: true }));
+  assert.ok(skat.getPublicState(s).openHand, 'ouvert: hånden er synlig');
+  s = playOut(s);
+  assert.equal(s.phase, 'roundOver');
+  assert.equal(s.roundResult.won, s.roundResult.declarerTricks === 0);
+  assert.equal(s.roundResult.value, 46);
+});
+
+test('Skat: tilfældige kampe spilles til ende', () => {
+  for (let g = 0; g < 20; g++) {
+    let s = skat.setup(P3, { ...skatSettings, rounds: '3', scoring: g % 2 ? 'seeger' : 'standard' }, cryptoRng);
+    let guard = 0;
+    while (!s.matchOver && guard++ < 2000) {
+      const p = s.turn;
+      let act;
+      if (s.phase === 'bidding') {
+        const b = s.bid;
+        if (b.stage === 3) act = cryptoRng(2) ? { type: 'bid', value: 18 } : { type: 'pass' };
+        else if (b.awaiting === 'answer') act = cryptoRng(2) ? { type: 'hold' } : { type: 'pass' };
+        else {
+          const next = skat.BID_VALUES.find((v) => v > b.value);
+          act = cryptoRng(3) ? { type: 'bid', value: next } : { type: 'pass' };
+        }
+      } else if (s.phase === 'skat') act = { type: cryptoRng(2) ? 'pickup' : 'hand' };
+      else if (s.phase === 'discard') act = { type: 'discard', cards: s.hands[p].slice(0, 2) };
+      else if (s.phase === 'declare') {
+        const games = ['C', 'S', 'H', 'D', 'grand', 'null'];
+        let res;
+        do res = skat.applyAction(s, p, { type: 'declare', game: games[cryptoRng(6)], ouvert: !!cryptoRng(2) && s.handGame });
+        while (!res.ok && (res = skat.applyAction(s, p, { type: 'declare', game: 'grand' })) && !res.ok);
+        s = res.state;
+        continue;
+      } else if (s.phase === 'play') {
+        const legal = skat.legalCards(s.hands[p], s.trick.map((t) => t.card), s.game);
+        act = { type: 'play', card: legal[cryptoRng(legal.length)] };
+      } else if (s.phase === 'roundOver') act = { type: 'nextRound' };
+      s = must(skat.applyAction(s, s.phase === 'roundOver' ? 'A' : p, act, cryptoRng));
+    }
+    assert.ok(s.matchOver, 'kampen sluttede');
+    assert.ok(skat.getResult(s).winners.length >= 1);
   }
 });
 

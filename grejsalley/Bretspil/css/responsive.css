@@ -79,8 +79,9 @@
     order: 3;
     flex-basis: 100%;
   }
-  .gw-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .gw-tray--opp {
+    width: min(86%, 560px);
+    transform: rotateX(28deg);
   }
   .choice-grid {
     grid-template-columns: 1fr;
@@ -140,12 +141,25 @@
     padding: 6px;
     border-radius: var(--radius);
   }
-  .gw-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+  .gw-tray-grid {
+    gap: 4px;
   }
-  .gw-name {
-    font-size: 0.7rem;
+  .gw-tray {
+    padding: 6px;
+    border-radius: 12px;
+  }
+  .gw-tray--opp {
+    width: 92%;
+    transform: rotateX(22deg);
+  }
+  .gw-tray--mine {
+    transform: none;
+  }
+  .gw-plate {
+    font-size: 0.5rem;
+  }
+  .gw-tray-label {
+    font-size: 0.75rem;
   }
   .die {
     --die-size: 54px !important;

@@ -10,10 +10,10 @@ Ren statisk side: HTML, CSS og JavaScript-moduler. Ingen backend, ingen database
 | Spil | Status |
 |---|---|
 | GrejsLudo (2–4) | ✅ Spilbart |
-| GrejsHvemErHvem (2) | ✅ Spilbart |
+| GrejsSkat (3) | ✅ Spilbart (dansk Skat efter ISkO-reglerne, valgfri Seeger-pointtælling) |
+| GrejsHvemErHvem (2) | ✅ Spilbart (rødt og blåt bræt – man kan se, hvor mange rammer modstanderen har vendt ned) |
 | GrejsBackgammon (2) | ✅ Spilbart (uden doubling cube) |
 | GrejsPartners (4) | 🚧 Under udvikling – vises som "Kommer snart" |
-| GrejsSkat (3) | 🚧 Under udvikling |
 | GrejsMatador (2–6) | 🚧 Under udvikling |
 
 ## Sådan virker forbindelsen
@@ -65,6 +65,7 @@ grejsalley/Bretspil/
 │       ├── registry.js   de seks spil, illustrationer og status
 │       ├── ludo/         ludo.js · ludo-rules.js · ludo-ui.js
 │       ├── hvem-er-hvem/ guesswho.js · guesswho-rules.js · guesswho-ui.js · characters.js
+│       ├── skat/         skat.js · skat-rules.js · skat-ui.js
 │       └── backgammon/   backgammon.js · backgammon-rules.js · backgammon-ui.js
 └── tests/
     ├── run-tests.js      regelmotorer, protokol og lobbykoder
@@ -82,7 +83,7 @@ node grejsalley/Bretspil/tests/run-tests.js
 node grejsalley/Bretspil/tests/network-sim.js
 ```
 
-`network-sim.js` kører de rigtige `HostSession`/`GuestSession` over in-memory-forbindelser og tjekker bl.a. join, klar-status, start, afvisning af ulovlige og forfalskede træk, at hemmelige data ikke sendes til modstanderen, kick, genforbindelse og gendannelse af værtens spil.
+`network-sim.js` kører de rigtige `HostSession`/`GuestSession` over in-memory-forbindelser og tjekker bl.a. join, klar-status, start, afvisning af ulovlige og forfalskede træk, at hemmelige data (figuren i Hvem er hvem, kort og skat i Skat) ikke sendes til modstanderne, kick, genforbindelse og gendannelse af værtens spil.
 
 **Skal stadig testes manuelt i rigtige browsere:** to computere på samme og forskellige netværk, mobilvisning, og Chrome/Edge på Windows.
 

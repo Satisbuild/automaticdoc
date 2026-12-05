@@ -36,7 +36,7 @@ export default {
       <li>I skiftes til at stille ét ja/nej-spørgsmål pr. tur.</li>
       <li><strong>Hurtigspørgsmål</strong> (briller, hårfarve, hat …) besvares automatisk og altid korrekt.</li>
       <li><strong>Egne spørgsmål</strong> besvares af modstanderen med Ja eller Nej – svar ærligt!</li>
-      <li>Klik på figurer for at vende dem ned, når svaret udelukker dem. Det er kun din egen oversigt.</li>
+      <li>Klik på figurer for at vende dem ned, når svaret udelukker dem. Modstanderen kan se, hvilke af dine rammer der er vendt ned – men ikke hvilke figurer det er.</li>
     </ul>
     <h3>Gæt</h3>
     <ul>

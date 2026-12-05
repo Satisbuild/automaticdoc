@@ -4,9 +4,9 @@
 //         'play'      spillerne skiftes til at spørge eller gætte
 //         'roundOver' runden er afgjort – hemmelighederne vises
 //
-// Hemmelige figurer og hver spillers udelukkede figurer er PRIVAT tilstand og
-// sendes kun til den spiller, de tilhører. Offentligt er kun spørgsmål, svar,
-// antal tilbageværende figurer og (efter runden) begge hemmeligheder.
+// Den hemmelige figur er PRIVAT og sendes kun til den spiller, der har valgt den.
+// Offentligt er spørgsmål, svar, hvilke rammer hver spiller har vendt ned (det kan
+// man også se på det fysiske bræt) og – efter runden – begge hemmeligheder.
 //
 // Spørgsmål kan stilles på to måder:
 //   - Hurtigspørgsmål (fx "Har personen briller?") besvares automatisk og ærligt
@@ -196,6 +196,8 @@ export function getPublicState(state) {
     settings: state.settings,
     chosen: Object.fromEntries(state.players.map((p) => [p, state.secrets[p] !== null])),
     remaining: Object.fromEntries(state.players.map((p) => [p, CHARACTERS.length - state.eliminated[p].length])),
+    // Som på det fysiske bræt kan man se, hvilke rammer modstanderen har vendt ned.
+    boards: Object.fromEntries(state.players.map((p) => [p, state.eliminated[p].slice()])),
     // Hemmelighederne er først offentlige, når runden er afgjort.
     roundResult: state.roundResult,
     matchWinner: state.matchWinner,
