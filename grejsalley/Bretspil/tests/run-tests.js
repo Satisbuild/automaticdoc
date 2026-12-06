@@ -9,6 +9,7 @@ import * as gw from '../js/games/hvem-er-hvem/guesswho-rules.js';
 import { CHARACTERS, QUESTIONS } from '../js/games/hvem-er-hvem/characters.js';
 import * as bg from '../js/games/backgammon/backgammon-rules.js';
 import * as skat from '../js/games/skat/skat-rules.js';
+import * as skak from '../js/games/skak/skak-rules.js';
 import { validateMessage, makeMessage, MSG } from '../js/network/message-protocol.js';
 import { normalizeRoomId, isValidRoomId } from '../js/network/peer-manager.js';
 
@@ -532,6 +533,161 @@ test('Skat: tilfældige kampe spilles til ende', () => {
     }
     assert.ok(s.matchOver, 'kampen sluttede');
     assert.ok(skat.getResult(s).winners.length >= 1);
+  }
+});
+
+/* ============================== SKAK ============================== */
+
+function perft(pos, color, depth) {
+  const moves = skak.legalMoves(pos, color);
+  if (depth === 1) return moves.length;
+  let n = 0;
+  for (const m of moves) n += perft(skak.makeMove(pos, m), skak.other(color), depth - 1);
+  return n;
+}
+
+test('Skak: perft – trækgeneratoren rammer de kendte tal', () => {
+  const cases = [
+    ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', [20, 400, 8902]],
+    ['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', [48, 2039, 97862]],
+    ['8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1', [14, 191, 2812, 43238]],
+    ['r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', [6, 264, 9467]],
+    ['rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8', [44, 1486, 62379]],
+  ];
+  for (const [fen, counts] of cases) {
+    const pos = skak.fromFEN(fen);
+    counts.forEach((n, i) => assert.equal(perft(pos, pos.turn, i + 1), n, `${fen} dybde ${i + 1}`));
+  }
+});
+
+const sq = (name) => (Number(name[1]) - 1) * 8 + 'abcdefgh'.indexOf(name[0]);
+const skakSettings = { colors: 'host' };
+function skakPlay(s, ...moves) {
+  for (const mv of moves) {
+    const [from, to, promo] = [mv.slice(0, 2), mv.slice(2, 4), mv[4]];
+    const pid = s.players[s.turn === 'w' ? 0 : 1];
+    s = must(skak.applyAction(s, pid, { type: 'move', from: sq(from), to: sq(to), ...(promo ? { promo } : {}) }));
+  }
+  return s;
+}
+/** Starter et parti fra en vilkårlig stilling. */
+function skakFrom(fen) {
+  const s = skak.setup(P2, skakSettings, cryptoRng);
+  Object.assign(s, skak.fromFEN(fen));
+  s.positions = {};
+  return s;
+}
+
+test('Skak: farver, tur og ulovlige træk', () => {
+  let s = skak.setup(P2, skakSettings, cryptoRng);
+  assert.deepEqual(s.players, ['A', 'B'], 'værten spiller hvid');
+  assert.deepEqual(skak.setup(P2, { colors: 'guest' }, cryptoRng).players, ['B', 'A']);
+  assert.equal(skak.applyAction(s, 'B', { type: 'move', from: sq('e7'), to: sq('e5') }).ok, false, 'sort må ikke starte');
+  assert.equal(skak.applyAction(s, 'A', { type: 'move', from: sq('e2'), to: sq('e5') }).ok, false);
+  assert.equal(skak.applyAction(s, 'A', { type: 'move', from: sq('e7'), to: sq('e5') }).ok, false, 'ikke modstanderens brik');
+  assert.equal(skak.applyAction(s, 'A', { type: 'move', from: 64, to: 3 }).ok, false);
+  s = skakPlay(s, 'e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5');
+  assert.deepEqual(s.history.map((h) => h.san), ['e4', 'e5', 'Sf3', 'Sc6', 'Lb5']);
+  assert.equal(skak.getPrivateState(s, 'A'), null);
+  assert.equal('positions' in skak.getPublicState(s), false);
+});
+
+test('Skak: skakmat (narremat) og resultat', () => {
+  const s = skakPlay(skak.setup(P2, skakSettings, cryptoRng), 'f2f3', 'e7e5', 'g2g4', 'd8h4');
+  assert.equal(s.status, 'over');
+  assert.deepEqual(s.result, { winner: 'b', reason: 'mate' });
+  assert.equal(s.history.at(-1).san, 'Dh4#');
+  const r = skak.getResult(s);
+  assert.deepEqual(r.winners, ['B']);
+  assert.match(r.text, /Skakmat! Sort vinder/);
+  assert.equal(skak.applyAction(s, 'A', { type: 'resign' }).ok, false, 'slut er slut');
+});
+
+test('Skak: rokade, en passant, forvandling og notation', () => {
+  let s = skakFrom('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+  s = skakPlay(s, 'e1g1');
+  assert.equal(s.board[sq('f1')], 'R');
+  assert.equal(s.board[sq('g1')], 'K');
+  assert.equal(s.history[0].san, 'O-O');
+  s = skakPlay(s, 'e8c8');
+  assert.equal(s.board[sq('d8')], 'r');
+  assert.equal(s.history[1].san, 'O-O-O');
+
+  // Rokade gennem skak er ulovlig
+  s = skakFrom('4k3/8/8/8/8/8/5r2/R3K2R w KQ - 0 1');
+  assert.equal(skak.applyAction(s, 'A', { type: 'move', from: sq('e1'), to: sq('g1') }).ok, false);
+
+  // En passant
+  s = skakFrom('4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1');
+  s = skakPlay(s, 'd7d5', 'e5d6');
+  assert.equal(s.board[sq('d5')], '', 'bonden blev slået en passant');
+  assert.equal(s.history.at(-1).san, 'exd6');
+  assert.equal(s.history.at(-1).x, 'p');
+
+  // Forvandling kræver valg
+  s = skakFrom('7k/P7/8/8/8/8/8/K7 w - - 0 1');
+  assert.equal(skak.applyAction(s, 'A', { type: 'move', from: sq('a7'), to: sq('a8') }).ok, false);
+  s = skakPlay(s, 'a7a8q');
+  assert.equal(s.board[sq('a8')], 'Q');
+  assert.equal(s.history.at(-1).san, 'a8=D+');
+
+  // Entydiggørelse: to springere kan nå d2
+  s = skakFrom('4k3/8/8/8/8/8/8/1N3N1K w - - 0 1');
+  s = skakPlay(s, 'b1d2');
+  assert.equal(s.history.at(-1).san, 'Sbd2');
+});
+
+test('Skak: pat, materiale, gentagelse og 50 træk', () => {
+  let s = skakFrom('7k/8/6Q1/8/8/8/8/K7 w - - 0 1');
+  s = skakPlay(s, 'g6f7');
+  assert.deepEqual(s.result, { winner: null, reason: 'stalemate' });
+  assert.deepEqual(skak.getResult(s).winners, []);
+  assert.equal(skak.getResult(s).draw, true);
+
+  s = skakPlay(skakFrom('4k3/8/8/8/8/8/3r4/3NK3 w - - 0 1'), 'e1d2');
+  assert.equal(s.result.reason, 'material', 'K+S mod K kan ikke sætte mat');
+
+  s = skak.setup(P2, skakSettings, cryptoRng);
+  s = skakPlay(s, 'g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3', 'g8f6', 'f3g1');
+  assert.equal(s.status, 'play');
+  s = skakPlay(s, 'f6g8');
+  assert.equal(s.result.reason, 'repetition');
+
+  s = skakFrom('4k3/8/8/8/8/8/8/R3K3 w - - 99 80');
+  s = skakPlay(s, 'a1a2');
+  assert.equal(s.result.reason, 'fifty');
+});
+
+test('Skak: remistilbud og opgivelse', () => {
+  let s = skak.setup(P2, skakSettings, cryptoRng);
+  s = must(skak.applyAction(s, 'A', { type: 'offerDraw' }));
+  assert.equal(skak.applyAction(s, 'A', { type: 'acceptDraw' }).ok, false, 'kan ikke tage imod sit eget tilbud');
+  s = must(skak.applyAction(s, 'B', { type: 'declineDraw' }));
+  assert.equal(skak.applyAction(s, 'A', { type: 'offerDraw' }).ok, false, 'ikke igen med det samme');
+  s = skakPlay(s, 'e2e4');
+  s = must(skak.applyAction(s, 'A', { type: 'offerDraw' }));
+  s = skakPlay(s, 'e7e5');
+  assert.equal(s.drawOffer, null, 'et træk afslår tilbuddet');
+  s = must(skak.applyAction(s, 'B', { type: 'offerDraw' }));
+  s = must(skak.applyAction(s, 'A', { type: 'acceptDraw' }));
+  assert.equal(s.result.reason, 'agreement');
+
+  s = must(skak.applyAction(skak.setup(P2, skakSettings, cryptoRng), 'B', { type: 'resign' }));
+  assert.deepEqual(skak.getResult(s).winners, ['A']);
+});
+
+test('Skak: tilfældige partier spilles lovligt til ende', () => {
+  for (let g = 0; g < 15; g++) {
+    let s = skak.setup(P2, { colors: 'random' }, cryptoRng);
+    for (let i = 0; i < 600 && s.status === 'play'; i++) {
+      const moves = skak.legalMoves(s, s.turn);
+      const m = moves[cryptoRng(moves.length)];
+      const pid = s.players[s.turn === 'w' ? 0 : 1];
+      s = must(skak.applyAction(s, pid, { type: 'move', from: m.from, to: m.to, ...(m.promo ? { promo: m.promo } : {}) }));
+      assert.equal(s.board.filter((p) => p === 'K').length, 1);
+      assert.equal(s.board.filter((p) => p === 'k').length, 1);
+    }
+    assert.ok(JSON.stringify(skak.getPublicState(s)).length < 40000, 'tilstanden holder sig under beskedgrænsen');
   }
 });
 

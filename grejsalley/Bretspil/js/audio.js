@@ -74,6 +74,22 @@ const SOUNDS = {
   no: () => tone(400, 0.14, { type: 'triangle', to: 300 }),
   error: () => tone(220, 0.16, { type: 'sawtooth', gain: 0.05 }),
   click: () => tone(1200, 0.03, { type: 'square', gain: 0.03 }),
+  // Træbrik sættes på et træbræt: dump bank + lidt "klik" i toppen.
+  place() {
+    tone(190, 0.07, { type: 'sine', gain: 0.22, to: 110 });
+    noise(0.035, { gain: 0.22, freq: 900 });
+  },
+  check() {
+    tone(740, 0.08, { type: 'triangle', gain: 0.1 });
+    tone(1110, 0.12, { type: 'triangle', gain: 0.1, when: 0.08 });
+  },
+  // Plastikramme der lander på brættet (Hvem er hvem).
+  clack() {
+    noise(0.03, { gain: 0.2, freq: 2600 });
+    tone(520, 0.05, { type: 'triangle', gain: 0.08, to: 320 });
+  },
+  // Ramme der vippes op.
+  lift: () => tone(380, 0.12, { type: 'sine', gain: 0.06, to: 760 }),
   win() {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { type: 'triangle', when: i * 0.11 }));
   },

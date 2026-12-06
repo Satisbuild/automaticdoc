@@ -176,3 +176,20 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Skak på små skærme */
+@media (max-width: 600px) {
+  .sk-wrap {
+    padding: 6px;
+  }
+  .sk-stage.sk-3d {
+    --tilt: 26deg;
+  }
+  .sk-moves {
+    max-height: 140px;
+  }
+  .sk-mini {
+    width: 16px;
+    height: 16px;
+  }
+}

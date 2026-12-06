@@ -10,6 +10,7 @@ Ren statisk side: HTML, CSS og JavaScript-moduler. Ingen backend, ingen database
 | Spil | Status |
 |---|---|
 | GrejsLudo (2–4) | ✅ Spilbart |
+| GrejsSkak (2) | ✅ Spilbart (alle FIDE-regler, dansk notation, flad og 3D-visning) |
 | GrejsSkat (3) | ✅ Spilbart (dansk Skat efter ISkO-reglerne, valgfri Seeger-pointtælling) |
 | GrejsHvemErHvem (2) | ✅ Spilbart (rødt og blåt bræt – man kan se, hvor mange rammer modstanderen har vendt ned) |
 | GrejsBackgammon (2) | ✅ Spilbart (uden doubling cube) |
@@ -62,10 +63,11 @@ grejsalley/Bretspil/
 │   ├── shared/           game-base · game-ui (spilskal) · chat · dice · turn-manager · player-manager · validators · ui · dom · rng
 │   ├── views/            home-view · lobby-view
 │   └── games/
-│       ├── registry.js   de seks spil, illustrationer og status
+│       ├── registry.js   alle spil, illustrationer og status
 │       ├── ludo/         ludo.js · ludo-rules.js · ludo-ui.js
 │       ├── hvem-er-hvem/ guesswho.js · guesswho-rules.js · guesswho-ui.js · characters.js
 │       ├── skat/         skat.js · skat-rules.js · skat-ui.js
+│       ├── skak/         skak.js · skak-rules.js · skak-ui.js
 │       └── backgammon/   backgammon.js · backgammon-rules.js · backgammon-ui.js
 └── tests/
     ├── run-tests.js      regelmotorer, protokol og lobbykoder
@@ -76,7 +78,7 @@ Coverbilledet til GrejsAlley-kortet ligger i `grejsalley/img/grejs-braetspil.svg
 
 ## Tests
 
-Regelmotorerne kender intet til DOM eller netværk og testes direkte i Node (18+):
+Regelmotorerne kender intet til DOM eller netværk og testes direkte i Node (18+): Skakmotoren tjekkes desuden med kendte "perft"-tal (antal lovlige træk i fem standardstillinger), som fanger fejl i rokade, en passant, forvandling og bundne brikker.
 
 ```bash
 node grejsalley/Bretspil/tests/run-tests.js

@@ -13,6 +13,11 @@ export function createUI(root, api) {
   let picked = null; // valgt figur i vælg-fasen
   let guessMode = false;
   const draft = { text: '', question: QUESTIONS[0].id, focus: false };
+  // Hvad der faktisk vises lige nu (til at opdage ændringer og animere dem),
+  // og mine egne vendinger, der venter på værtens bekræftelse.
+  let shownDown = null;
+  let shownOpp = null;
+  const pendingFlips = new Map(); // id -> { down, until }
 
   // Modstanderens røde bræt (bagerst): man ser kun bagsiden af de rammer, der står op.
   const oppLabel = h('div', { class: 'gw-tray-label' });
@@ -61,20 +66,70 @@ export function createUI(root, api) {
       return;
     }
     if (pub.phase === 'play' || pub.phase === 'roundOver') {
-      api.act({ type: 'toggle', charId: id });
-      api.sound('flip');
+      // Vend rammen med det samme. Gemmes FØR api.act, fordi værten behandler
+      // sin egen handling synkront og tegner om, inden act returnerer.
+      const down = !shownDown[id];
+      pendingFlips.set(id, { down, until: Date.now() + 3000 });
+      renderCards();
+      if (api.act({ type: 'toggle', charId: id }) === false) {
+        pendingFlips.delete(id);
+        renderCards();
+        return;
+      }
+      if (down) {
+        api.sound('flip');
+        setTimeout(() => api.sound('clack'), 330);
+      } else api.sound('lift');
     }
   }
 
   const myTurn = () => pub.turn === api.myId;
   const oppId = () => pub.players.find((p) => p !== api.myId);
 
+  /**
+   * Starter vende-animationen på et element. Ændrer mange sig på én gang
+   * (ny runde), kommer de som en bølge hen over brættet.
+   */
+  function flip(el, down, delay) {
+    el.classList.remove('flip-down', 'flip-up');
+    void el.offsetWidth; // genstart animationen
+    el.style.setProperty('--d', `${delay}ms`);
+    el.classList.add(down ? 'flip-down' : 'flip-up');
+  }
+  function endFlip(e) {
+    if (!/^gw-(fall|rise|ofall|orise)$/.test(e.animationName)) return;
+    e.currentTarget.closest('.gw-slot, .gw-oslot')?.classList.remove('flip-down', 'flip-up');
+  }
+  cards.forEach((btn) => btn.querySelector('.gw-frame').addEventListener('animationend', endFlip));
+  oppSlots.forEach((el) => el.querySelector('.gw-otile').addEventListener('animationend', endFlip));
+
+  function applyFlips(els, prev, next, animate) {
+    const changed = [];
+    next.forEach((down, id) => {
+      if (prev && prev[id] !== down) changed.push(id);
+      els[id].classList.toggle('down', down);
+    });
+    if (!animate) return changed;
+    const wave = changed.length > 3;
+    changed.forEach((id) => flip(els[id], next[id], wave ? (Math.floor(id / 6) + (id % 6)) * 45 : 0));
+    return changed;
+  }
+
   function renderCards() {
     const elim = new Set(priv?.eliminated || []);
     const reveal = pub.roundResult?.secrets;
+    const now = Date.now();
+    const server = CHARACTERS.map((_, id) => elim.has(id) && pub.phase !== 'choose');
+    for (const [id, p] of pendingFlips) {
+      if (server[id] === p.down || now > p.until || pub.phase === 'choose') pendingFlips.delete(id);
+    }
+    const next = server.map((down, id) => (pendingFlips.has(id) ? pendingFlips.get(id).down : down));
+    const changed = applyFlips(cards, shownDown, next, shownDown !== null);
+    if (changed.length > 3) api.sound('lift');
+    shownDown = next;
+
     cards.forEach((btn, id) => {
-      const down = elim.has(id) && pub.phase !== 'choose';
-      btn.classList.toggle('down', down);
+      const down = next[id];
       btn.setAttribute('aria-label', `${CHARACTERS[id].name}${down ? ' (vendt ned)' : ''}`);
       btn.classList.toggle('picked', pub.phase === 'choose' && picked === id && priv?.secret === null);
       btn.classList.toggle('mine', priv?.secret === id);
@@ -86,9 +141,11 @@ export function createUI(root, api) {
     // Modstanderens bræt
     const opp = oppId();
     const oppDown = new Set(pub.phase === 'choose' ? [] : pub.boards?.[opp] || []);
-    oppSlots.forEach((el, id) => el.classList.toggle('up', !oppDown.has(id)));
+    const oppNext = CHARACTERS.map((_, id) => oppDown.has(id));
+    applyFlips(oppSlots, shownOpp, oppNext, shownOpp !== null);
+    shownOpp = oppNext;
     oppLabel.textContent = `${api.nameOf(opp)}s bræt · ${pub.phase === 'choose' ? CHARACTERS.length : pub.remaining[opp]} tilbage`;
-    myLabel.textContent = `Dit bræt · ${pub.phase === 'choose' ? CHARACTERS.length : pub.remaining[api.myId]} tilbage`;
+    myLabel.textContent = `Dit bræt · ${CHARACTERS.length - next.filter(Boolean).length} tilbage`;
   }
 
   function secretBox() {

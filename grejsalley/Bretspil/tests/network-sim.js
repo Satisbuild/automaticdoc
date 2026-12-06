@@ -6,12 +6,19 @@ import assert from 'node:assert/strict';
 
 // --- minimale browser-stubs ---
 globalThis.window = { addEventListener() {}, removeEventListener() {} };
+const memStore = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+  setItem: (k, v) => memStore.set(k, String(v)),
+  removeItem: (k) => memStore.delete(k),
+};
 
 const { HostSession, GuestSession } = await import('../js/network/lobby-manager.js');
 const { MSG, makeMessage } = await import('../js/network/message-protocol.js');
 const ludo = (await import('../js/games/ludo/ludo.js')).default;
 const gw = (await import('../js/games/hvem-er-hvem/guesswho.js')).default;
 const skat = (await import('../js/games/skat/skat.js')).default;
+const skak = (await import('../js/games/skak/skak.js')).default;
 
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 
@@ -192,6 +199,32 @@ await test('Skat: ingen modtager andres kort eller skatten', async () => {
   const others = [...st.players.filter((p) => p !== me).flatMap((p) => st.hands[p]), ...st.skat];
   const leaked = others.filter((c) => seen.some((s) => s.includes(`"${c}"`)));
   assert.deepEqual(leaked, [], 'fremmede kort/skat blev aldrig sendt til gæsten');
+});
+
+await test('Skak: træk over netværket, ulovlige afvises, remis giver uafgjort', async () => {
+  const { host, guests } = await setupLobby(skak, ['Anna']);
+  host.updateSettings({ colors: 'guest' });
+  guests[0].setReady(true);
+  await tick(20);
+  host.startGame();
+  await tick(30);
+  const g = guests[0];
+  assert.equal(g.view.game.pub.players[0], g.view.myId, 'gæsten spiller hvid');
+  let rejected = null;
+  g.addEventListener('toast', (e) => (rejected = e.detail.text));
+  g.act({ type: 'move', from: 12, to: 36 }); // e2–e5 er ulovligt
+  await tick(20);
+  assert.equal(rejected, 'Det træk er ikke lovligt.');
+  g.act({ type: 'move', from: 12, to: 28 }); // e4
+  await tick(20);
+  assert.equal(host.view.game.pub.history[0].san, 'e4');
+  host.act({ type: 'offerDraw' });
+  await tick(20);
+  assert.equal(g.view.game.pub.drawOffer, 'b');
+  g.act({ type: 'acceptDraw' });
+  await tick(30);
+  assert.deepEqual(g.view.result.winners, []);
+  assert.match(g.view.result.text, /Remis efter aftale/);
 });
 
 await test('Fuld lobby og spil i gang afviser nye spillere', async () => {

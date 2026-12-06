@@ -3,6 +3,21 @@
 // Spil med status 'soon' er endnu ikke bygget og kan ikke startes.
 
 const ART = {
+  skak: `<svg viewBox="0 0 160 100" aria-hidden="true">
+    <g transform="translate(30 8)"><rect width="100" height="84" rx="6" fill="#8c3618"/>
+      <g transform="translate(6 6)">
+        <rect width="88" height="72" fill="#f2deb7"/>
+        <g fill="#a8492a"><rect x="11" width="11" height="12"/><rect x="33" width="11" height="12"/><rect x="55" width="11" height="12"/><rect x="77" width="11" height="12"/>
+        <rect y="12" width="11" height="12"/><rect x="22" y="12" width="11" height="12"/><rect x="44" y="12" width="11" height="12"/><rect x="66" y="12" width="11" height="12"/>
+        <rect x="11" y="24" width="11" height="12"/><rect x="33" y="24" width="11" height="12"/><rect x="55" y="24" width="11" height="12"/><rect x="77" y="24" width="11" height="12"/>
+        <rect y="36" width="11" height="12"/><rect x="22" y="36" width="11" height="12"/><rect x="44" y="36" width="11" height="12"/><rect x="66" y="36" width="11" height="12"/>
+        <rect x="11" y="48" width="11" height="12"/><rect x="33" y="48" width="11" height="12"/><rect x="55" y="48" width="11" height="12"/><rect x="77" y="48" width="11" height="12"/>
+        <rect y="60" width="11" height="12"/><rect x="22" y="60" width="11" height="12"/><rect x="44" y="60" width="11" height="12"/><rect x="66" y="60" width="11" height="12"/></g>
+      </g></g>
+    <g stroke-width="1.6" stroke-linejoin="round">
+      <path d="M48 78 h20 q0-5-4-6 q2-8 0-14 q6-3 4-10 l-5 2 l-1-5 l-3 4 q-9 2-11 13 q-1 8 2 10 q-3 1-2 6z" fill="#f6e5c3" stroke="#8d6c39"/>
+      <path d="M86 78 h22 q0-5-4-6 q-3-10-1-17 h-12 q2 7-1 17 q-4 1-4 6z M90 55 q0-3 8-3 q8 0 8 3z M92 52 q-3-6 6-12 q9 6 6 12z M96 38 h4 v-3 h3 v-3 h-3 v-3 h-4 v3 h-3 v3 h3z" fill="#4a2812" stroke="#140a04"/>
+    </g></svg>`,
   skat: `<svg viewBox="0 0 160 100" aria-hidden="true">
     <g transform="translate(80 92)">
       <g transform="rotate(-24)"><rect x="-22" y="-78" width="44" height="64" rx="6" fill="#fbf8f0" stroke="#d8cfbd"/><text x="-14" y="-60" font-size="14" font-weight="700" fill="#1d1d1d">B</text><path d="M0 -50 l7 9 -7 9 -7 -9z" fill="#e5484d"/></g>
@@ -40,6 +55,17 @@ const ART = {
 };
 
 export const GAMES = [
+  {
+    id: 'grejsskak',
+    name: 'GrejsSkak',
+    type: 'Strategisk brætspil',
+    players: '2',
+    desc: 'Klassisk skak med alle regler: rokade, en passant, forvandling, skakmat, pat og remis. Træk brikkerne – flad eller 3D-visning.',
+    art: ART.skak,
+    accent: '#b4562d',
+    status: 'ready',
+    load: () => import('./skak/skak.js'),
+  },
   {
     id: 'grejsludo',
     name: 'GrejsLudo',

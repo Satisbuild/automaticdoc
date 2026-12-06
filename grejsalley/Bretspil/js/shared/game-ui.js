@@ -141,12 +141,13 @@ export function createGameView(root, { session, game, meta, onLeave, onRules, so
     if (resultShownFor === r) return;
     resultShownFor = r;
     const iWon = r.winners.includes(v.myId);
-    sound(iWon ? 'win' : 'lose');
+    const draw = r.winners.length === 0;
+    sound(iWon ? 'win' : draw ? 'notify' : 'lose');
     const winners = r.winners.map(nameOf).join(' og ');
     clear(overlay);
     overlay.append(h('div', { class: `result-card ${iWon ? 'won' : ''}`, role: 'dialog', 'aria-label': 'Spillet er slut' },
-      h('div', { class: 'result-trophy', 'aria-hidden': 'true' }, iWon ? '🏆' : '🎲'),
-      h('h2', {}, iWon ? 'Du vandt!' : `${winners} vandt!`),
+      h('div', { class: 'result-trophy', 'aria-hidden': 'true' }, iWon ? '🏆' : draw ? '🤝' : '🎲'),
+      h('h2', {}, iWon ? 'Du vandt!' : draw ? 'Uafgjort!' : `${winners} vandt!`),
       h('p', {}, r.text),
       h('div', { class: 'btn-row center' },
         v.isHost
