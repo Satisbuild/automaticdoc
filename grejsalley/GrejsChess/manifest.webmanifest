@@ -1,0 +1,14 @@
+{
+  "name": "GrejsChess",
+  "short_name": "GrejsChess",
+  "description": "Skak mod GrejsBots, venner og dig selv – med lektioner, opgaver og analyse. Alt gemmes lokalt.",
+  "lang": "da",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b2a27",
+  "theme_color": "#2b2a27",
+  "icons": [
+    { "src": "assets/icons/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

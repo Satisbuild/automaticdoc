@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GrejsChess – skak i GrejsAlley</title>
+  <meta name="description" content="GrejsChess: spil skak mod GrejsBots eller en ven, løs opgaver, tag lektioner og analysér dine partier. Alt gemmes lokalt i din browser.">
+  <meta name="theme-color" content="#2b2a27">
+  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script>
+    // Tema før første tegning (undgår et hvidt blink).
+    try {
+      var s = JSON.parse(localStorage.getItem('grejsChess_settings_v1') || '{}');
+      var t = s.theme || 'dark';
+      if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      if (s.sidebarCollapsed) document.documentElement.classList.add('sidebar-collapsed');
+    } catch (e) { /* standard */ }
+  </script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Spring til indhold</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Hovedmenu">
+      <a class="brand" href="#/" aria-label="GrejsChess – forside">
+        <img class="brand-logo" src="assets/icons/logo.svg" alt="">
+        <span>Grejs<b>Chess</b></span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-foot">
+        <a class="profile-box" id="profile-box" href="#/stats"></a>
+        <a class="back-link" href="../GREJSALLEY.html"><span>← Tilbage til GrejsAlley</span></a>
+        <button class="icon-btn collapse-btn" id="collapse-btn" type="button" aria-label="Fold menuen sammen" title="Fold menuen sammen"></button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Åbn menu" aria-controls="sidebar" aria-expanded="false"></button>
+        <h1 id="page-title">GrejsChess</h1>
+        <div class="topbar-actions">
+          <span class="engine-pill" id="engine-pill" title="Skakmotor"><i></i><span>Motor</span></span>
+          <button class="icon-btn" id="sound-btn" type="button" aria-label="Lyd til/fra"></button>
+          <button class="icon-btn" id="theme-btn" type="button" aria-label="Skift tema"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Genveje"></nav>
+  <div class="scrim" id="scrim" hidden></div>
+  <noscript><p style="padding:24px">GrejsChess kræver JavaScript.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

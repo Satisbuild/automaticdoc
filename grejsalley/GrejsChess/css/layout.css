@@ -1,0 +1,228 @@
+/* App-skal: sidemenu, topbar, indhold, mobilnavigation */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--side-w) 1fr;
+  min-height: 100vh;
+}
+
+/* Sidemenu */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-2);
+  border-right: 1px solid var(--line-soft);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 30;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px 12px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 900;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.brand b {
+  color: var(--green);
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  gap: 2px;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.93rem;
+  white-space: nowrap;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.nav a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.nav a.active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.nav a.active .ic {
+  color: var(--green);
+}
+.nav-sep {
+  height: 1px;
+  margin: 6px 10px;
+  background: var(--line-soft);
+}
+.side-foot {
+  margin-top: auto;
+  padding: 10px 8px 14px;
+  display: grid;
+  gap: 8px;
+}
+.profile-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+}
+.profile-box:hover {
+  background: var(--surface-2);
+}
+.profile-box .pb-text {
+  display: grid;
+  min-width: 0;
+}
+.profile-box strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-box small {
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}
+.collapse-btn {
+  justify-self: start;
+}
+.sidebar-collapsed .brand span,
+.sidebar-collapsed .nav a span,
+.sidebar-collapsed .profile-box .pb-text,
+.sidebar-collapsed .side-foot .back-link span {
+  display: none;
+}
+.sidebar-collapsed .nav a {
+  justify-content: center;
+}
+.back-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  color: var(--text-faint);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.back-link:hover {
+  color: var(--text);
+}
+
+/* Hovedområde */
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--top-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.topbar h1 {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.topbar .crumb {
+  color: var(--text-faint);
+  font-weight: 700;
+}
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.engine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.engine-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+.engine-pill.ok i {
+  background: var(--green);
+}
+.engine-pill.fallback i {
+  background: var(--warn);
+}
+.menu-btn {
+  display: none;
+}
+.page {
+  flex: 1;
+  padding: var(--space-5);
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  animation: page-in 0.25s var(--ease);
+}
+.page.page-wide {
+  max-width: none;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+.page-head p {
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Mobil bundnavigation */
+.bottom-nav {
+  display: none;
+}

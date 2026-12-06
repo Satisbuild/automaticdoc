@@ -1,0 +1,82 @@
+/* GrejsChess – designvariabler. Mørkt tema er standard; lyst tema via [data-theme="light"]. */
+
+:root {
+  --bg: #2b2a27;
+  --bg-2: #211f1c;
+  --panel: #262522;
+  --surface: #312f2c;
+  --surface-2: #3b3936;
+  --surface-3: #47443f;
+  --line: #45423d;
+  --line-soft: #37352f;
+  --text: #ececea;
+  --text-dim: #b8b5ae;
+  --text-faint: #8b8882;
+
+  --green: #81b64c;
+  --green-hover: #95c95e;
+  --green-shadow: #45753c;
+  --blue: #5d9cec;
+  --blue-2: #3b7dd8;
+  --gold: #f7c631;
+  --warn: #f0a30a;
+  --danger: #e0533d;
+  --danger-shadow: #9b3022;
+  --ok: #81b64c;
+
+  --best: #5fb8a1;
+  --great: #5b8bb0;
+  --good: #96bc4b;
+  --inacc: #f7c045;
+  --mistake: #e58f2a;
+  --blunder: #ca3431;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.5);
+
+  --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 0.12s;
+  --t: 0.22s;
+
+  --side-w: 210px;
+  --top-h: 56px;
+  --panel-w: 380px;
+  --board-size: min(calc(100vh - 150px), calc(100vw - var(--side-w) - var(--panel-w) - 96px));
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f2f1ee;
+  --bg-2: #e7e5e0;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1efea;
+  --surface-3: #e3e0d9;
+  --line: #d6d2ca;
+  --line-soft: #e6e3dd;
+  --text: #22211f;
+  --text-dim: #55524c;
+  --text-faint: #7d7972;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.2);
+  color-scheme: light;
+}
+
+:root.sidebar-collapsed {
+  --side-w: 64px;
+}
