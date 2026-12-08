@@ -84,7 +84,8 @@ export function render(root, app) {
       'Hjælp',
       h(
         'ul',
-        h('li', h('b', 'Tip'), ' viser et lovligt træk og fremhæver kortet og destinationen. Tryk igen for næste forslag. Tip flytter aldrig kort selv.'),
+        h('li', h('b', 'Kun vindbare spil'), ' (slået til som standard): computeren spiller hvert nyt spil igennem, før det deles ud, så du ved, at det kan vindes. Kortene blandes stadig helt tilfældigt – der vælges blot kun blandt blandinger, der kan vindes. Et vindbart spil har et ✓ ved sværhedsgraden.'),
+        h('li', h('b', 'Tip'), ' viser det bedste træk, computeren kan finde, og fremhæver kortet og destinationen. Tryk igen for flere forslag. Tip flytter aldrig kort selv.'),
         h('li', h('b', 'Fortryd'), ' kan bruges så mange gange, historikken rækker – også efter du har genindlæst siden.'),
         h('li', h('b', 'Pause'), ' stopper uret og skjuler kortene. Uret stopper også, når fanen ikke er synlig.'),
         h('li', 'Spillet gemmes automatisk efter hvert træk, så du kan lukke siden og fortsætte senere.')

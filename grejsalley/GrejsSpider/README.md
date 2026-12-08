@@ -9,7 +9,8 @@ GrejsSpider er et komplet Spider Solitaire for én spiller i GrejsAlley. Det har
 - 1, 2 eller 4 kulører (altid 104 kort), korrekt opstilling med 4×6 + 6×5 kort og 50 kort i bunken.
 - Træk-og-slip med mus og touch, tryk-for-at-vælge, dobbeltklik for automatisk flytning og fuld tastaturstyring.
 - Fortryd uden grænse (op til 400 trin), også efter genindlæsning.
-- Tip, der kun foreslår lovlige træk, fremhæver kort og destination og foreslår uddeling, når det er det bedste.
+- **Kun vindbare spil** (standard): hvert nyt spil spilles igennem af en løser i en baggrundstråd, før det deles ud. Blandingen er stadig Fisher–Yates; der vælges blot kun blandt blandinger, der beviseligt kan vindes. Et spil er et 32-bit frø (`createGame(suits, seededRandom(frø))`).
+- Tip spørger løseren om det bedste træk fra den aktuelle stilling. Findes der ikke noget, falder det tilbage til heuristiske, lovlige forslag.
 - Pause, der skjuler bordet. Uret stopper også, når fanen er skjult.
 - Automatisk gemning efter hvert træk, med "Fortsæt spil" på forsiden.
 - Statistik og rekorder pr. sværhedsgrad. Spil, der bare forlades, tæller ikke. Kun sejre og spil, der eksplicit opgives, tæller.
@@ -29,6 +30,10 @@ GrejsSpider/
 │   │                   kodning/validering af gemte data, GameSession (fortryd + tid)
 │   ├── scoring.js      alle pointregler samlet
 │   ├── hints.js        tips og "gået i stå"-analyse
+│   ├── solver.js       best-first-løser (kompakt talrepræsentation)
+│   ├── dealer.js       find et vindbart frø inden for en tidsgrænse
+│   ├── deal-worker.js  Web Worker, der kører løseren
+│   ├── solver-client.js  kald til workeren (med reserve uden Worker)
 │   ├── storage.js      sikker, versioneret localStorage
 │   ├── settings.js     indstillinger
 │   ├── statistics.js   statistik og rekorder
@@ -36,6 +41,7 @@ GrejsSpider/
 │   ├── ui/             dom-hjælpere, ikoner, dialoger, board.js (bordet)
 │   └── views/          forside, spil, statistik, regler, indstillinger
 ├── assets/icons/logo.svg
+├── tools/          solver-bench.mjs og tune.mjs (måling og tuning af løseren)
 └── tests/run-tests.js
 ```
 
@@ -73,3 +79,6 @@ Testene kører i Node uden browser og dækker:
 - tips, point, statistik og indstillinger
 - en stresstest med 300 tilfældige spil
 - et tjek af, at 1-kulørs spil kan vindes ved kun at følge tippene
+- løseren: hver løsning spilles igennem med den rigtige spilmotor og skal ende i sejr
+
+Løserens resultater (`node tools/solver-bench.mjs`): den løser ca. 95–100 % af tilfældige 1-kulørs spil, ca. 75–85 % med 2 kulører og ca. 25–30 % med 4 kulører. Hvert forsøg tager 0,03–0,5 sek.

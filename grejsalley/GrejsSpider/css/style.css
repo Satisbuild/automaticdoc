@@ -1307,3 +1307,69 @@ kbd {
   background: rgba(0, 0, 0, 0.32);
   backdrop-filter: none;
 }
+
+/* Ventebesked mens et vindbart spil findes */
+.dealing {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+  animation: dlg-in 0.2s var(--ease);
+}
+.dealing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: min(380px, 90vw);
+  padding: 26px 28px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.dealing-card p {
+  margin: 0;
+  color: var(--text-dim);
+}
+.dealing-card b {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+.dealing-cards {
+  position: relative;
+  width: 70px;
+  height: 64px;
+}
+.dealing-cards i {
+  position: absolute;
+  left: 18px;
+  top: 2px;
+  width: 36px;
+  height: 52px;
+  border-radius: 5px;
+  border: 2px solid #f4f1ea;
+  background: linear-gradient(160deg, var(--back-1), var(--back-2));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  animation: riffle 1.1s ease-in-out infinite;
+}
+.dealing-cards i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.dealing-cards i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes riffle {
+  0%, 100% { transform: translateX(-14px) rotate(-10deg); }
+  50% { transform: translateX(14px) rotate(10deg); }
+}
+.verified {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 0.85em;
+  color: var(--good);
+}

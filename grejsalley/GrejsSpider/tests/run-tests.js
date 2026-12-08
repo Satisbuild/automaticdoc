@@ -18,6 +18,19 @@ const { findHints, stuckInfo } = await import('../js/hints.js');
 const { SCORING, displayScore } = await import('../js/scoring.js');
 const S = await import('../js/statistics.js');
 const St = await import('../js/storage.js');
+const { solve } = await import('../js/solver.js');
+const { findWinnableSeed } = await import('../js/dealer.js');
+
+/** Spiller en løsning igennem med den rigtige spilmotor; kaster ved ulovlige træk. */
+function replay(state, moves) {
+  let s = state;
+  for (const m of moves) {
+    const r = G.applyAction(s, m);
+    assert.ok(r.ok, `løsningens træk er lovligt (${r.reason})`);
+    s = r.state;
+  }
+  return s;
+}
 
 let passed = 0;
 let failed = 0;
@@ -438,6 +451,63 @@ test('Spilbarhed: 1-kulørs spil kan vindes af en simpel tip-strategi', () => {
     }
   }
   assert.ok(wins > 0, `mindst ét vundet spil (fik ${wins}/40)`);
+});
+
+// Løser og vindbare spil ------------------------------------------------------
+test('Løser: løsninger består kun af lovlige træk og ender i sejr', () => {
+  let solved = 0;
+  for (let g = 0; g < 15; g++) {
+    const st = G.createGame(1, seededRandom(300 + g));
+    const r = solve(st);
+    if (!r.solved) continue;
+    solved++;
+    const end = replay(st, r.moves);
+    assert.ok(end.won);
+    assert.equal(end.completed.length, 8);
+  }
+  assert.ok(solved >= 12, `løser de fleste 1-kulørs spil (${solved}/15)`);
+});
+
+test('Løser: ændrer ikke den stilling, den får', () => {
+  const st = G.createGame(2, seededRandom(11));
+  const before = JSON.stringify(st);
+  solve(st, { maxNodes: 5000 });
+  assert.equal(JSON.stringify(st), before);
+});
+
+test('Løser: finder også vej midt i et spil', () => {
+  const sess = G.GameSession.newGame(1, seededRandom(77));
+  for (let i = 0; i < 6; i++) {
+    const h = findHints(sess.state)[0];
+    sess.perform(h.kind === 'deal' ? { type: 'deal' } : { type: 'move', ...h.move });
+  }
+  const r = solve(sess.state);
+  if (r.solved) assert.ok(replay(sess.state, r.moves).won);
+});
+
+test('Vindbare spil: frøet giver et spil, der beviseligt kan vindes (1 og 2 kulører)', () => {
+  for (const suits of [1, 2]) {
+    const res = findWinnableSeed(suits, { timeMs: 20000, rng: seededRandom(suits * 999) });
+    assert.ok(res.solved, `fandt vindbart spil med ${suits} kulør(er)`);
+    const st = G.createGame(suits, seededRandom(res.seed));
+    const r = solve(st);
+    assert.ok(r.solved && replay(st, r.moves).won);
+  }
+});
+
+test('Vindbare spil: samme frø giver altid samme blanding med alle 104 kort', () => {
+  const a = G.createGame(4, seededRandom(123456));
+  const b = G.createGame(4, seededRandom(123456));
+  assert.deepEqual(a, b);
+  assertIntegrity(a);
+  assert.notDeepEqual(a, G.createGame(4, seededRandom(123457)));
+});
+
+test('Session: frø og "vindbart" gemmes', () => {
+  const sess = new G.GameSession(G.createGame(1, seededRandom(5)), { seed: 5, verified: true });
+  const copy = G.GameSession.deserialize(JSON.parse(JSON.stringify(sess.serialize())));
+  assert.equal(copy.seed, 5);
+  assert.equal(copy.verified, true);
 });
 
 // Kør ----------------------------------------------------------------------------

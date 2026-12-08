@@ -6,7 +6,10 @@
 import { h } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { toast } from './ui/ui.js';
-import { GameSession } from './game.js';
+import { GameSession, createGame } from './game.js';
+import { seededRandom } from './deck.js';
+import { randomSeed } from './dealer.js';
+import { requestWinnableDeal, cancelSolverWork } from './solver-client.js';
 import { KEYS, read, write, remove, takeStorageProblems } from './storage.js';
 import { getSettings, updateSettings, applySettings, onSettingsChange } from './settings.js';
 import { unlockAudio } from './sound.js';
@@ -52,9 +55,44 @@ export const app = {
     return this.hasActiveGame() && (s.state.moves > 0 || s.state.deals > 0);
   },
 
-  newGame(suits) {
+  dealing: false,
+
+  /**
+   * Starter et nyt spil. Med "Kun vindbare spil" finder løseren først et spil,
+   * der kan vindes (i en baggrundstråd); imens vises en diskret ventebesked.
+   */
+  async newGame(suits) {
+    if (this.dealing) return;
+    this.dealing = true;
+    try {
+      await this.startDeal(suits);
+    } finally {
+      this.dealing = false;
+    }
+  },
+
+  async startDeal(suits) {
     if (this.session) this.session.stopClock();
-    this.session = GameSession.newGame(suits);
+    let seed = null;
+    let verified = false;
+    if (getSettings().winnableDeals) {
+      const overlay = dealingOverlay();
+      try {
+        const r = await Promise.race([requestWinnableDeal(suits, DEAL_TIME_MS[suits]), overlay.skipped]);
+        if (r && r.skipped) cancelSolverWork();
+        else if (r && Number.isInteger(r.seed)) {
+          seed = r.seed;
+          verified = !!r.solved;
+          if (!r.solved) toast('Kunne ikke nå at bekræfte et vindbart spil – du får et tilfældigt spil.', { ms: 5000 });
+        }
+      } catch {
+        /* falder tilbage til et tilfældigt spil */
+      } finally {
+        overlay.close();
+      }
+    }
+    if (seed == null) seed = randomSeed();
+    this.session = new GameSession(createGame(suits, seededRandom(seed)), { seed, verified });
     this.freshDeal = true;
     updateSettings({ lastSuits: suits });
     this.save();
@@ -106,6 +144,32 @@ export const app = {
     this.clearSave();
   },
 };
+
+const DEAL_TIME_MS = { 1: 4000, 2: 8000, 4: 15000 };
+
+/** Ventebesked mens løseren leder; vises først efter et kort øjeblik (intet blink). */
+function dealingOverlay() {
+  let skip;
+  const skipped = new Promise((r) => (skip = r));
+  const el = h(
+    'div.dealing',
+    { role: 'status', 'aria-live': 'polite' },
+    h(
+      'div.dealing-card',
+      h('div.dealing-cards', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+      h('p', h('b', 'Blander kortene …'), h('br'), h('span', 'Computeren tjekker, at spillet kan vindes.')),
+      h('button.btn.ghost.small', { type: 'button', onclick: () => skip({ skipped: true }) }, 'Spring over – giv mig et tilfældigt spil')
+    )
+  );
+  const timer = setTimeout(() => document.body.append(el), 180);
+  return {
+    skipped,
+    close() {
+      clearTimeout(timer);
+      el.remove();
+    },
+  };
+}
 
 function parseRoute() {
   const raw = location.hash.replace(/^#\/?/, '').split('?')[0];

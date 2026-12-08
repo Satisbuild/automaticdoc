@@ -69,6 +69,11 @@ export function render(root, app) {
     ),
     card(
       'Spil',
+      toggle(
+        'winnableDeals',
+        'Kun vindbare spil',
+        'Computeren spiller hvert nyt spil igennem, før det deles ud, så du ved, at det kan vindes. Gælder fra næste nye spil.'
+      ),
       toggle('showHelp', 'Hjælpetekster', 'Vis en besked, når der ikke er flere gode træk.'),
       toggle('tapToMove', 'Ét tryk flytter', 'Tryk på et kort for at flytte det direkte til den bedste plads i stedet for at vælge det først.'),
       toggle('allowNegativeScore', 'Vis negativ score', 'Ellers vises scoren aldrig under 0.'),

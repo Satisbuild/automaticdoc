@@ -232,6 +232,8 @@ export class GameSession {
     this.hintsUsed = opts.hintsUsed || 0;
     this.undosUsed = opts.undosUsed || 0;
     this.recorded = !!opts.recorded; // resultatet er skrevet i statistikken
+    this.seed = Number.isInteger(opts.seed) ? opts.seed : null; // spillets nummer (frø)
+    this.verified = !!opts.verified; // løseren har bevist, at spillet kan vindes
     this.id = opts.id || `${this.startedAt.toString(36)}-${Math.floor(secureRandom() * 1e6).toString(36)}`;
     this.paused = false;
     this.runningSince = null;
@@ -297,6 +299,8 @@ export class GameSession {
       hintsUsed: this.hintsUsed,
       undosUsed: this.undosUsed,
       recorded: this.recorded,
+      seed: this.seed,
+      verified: this.verified,
     };
   }
 
@@ -320,6 +324,8 @@ export class GameSession {
       hintsUsed: Number.isFinite(data.hintsUsed) ? data.hintsUsed : 0,
       undosUsed: Number.isFinite(data.undosUsed) ? data.undosUsed : 0,
       recorded: !!data.recorded,
+      seed: Number.isInteger(data.seed) ? data.seed : null,
+      verified: !!data.verified,
     });
   }
 }

@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   table: 'green', // 'green' | 'moss' | 'blue' | 'wine' | 'graphite'
   autosave: true,
   showHelp: true, // hjælpetekster og "gået i stå"-beskeder
+  winnableDeals: true, // del kun spil ud, som løseren har vundet
   tapToMove: false, // ét tryk flytter kortet til bedste plads
   allowNegativeScore: false,
   lastSuits: 1,

@@ -6,7 +6,8 @@ import { toast, hideToast, openDialog } from '../ui/ui.js';
 import { Board } from '../ui/board.js';
 import { difficultyOf, SETS_TO_WIN, SUITS } from '../deck.js';
 import { checkDeal } from '../rules.js';
-import { findHints, stuckInfo } from '../hints.js';
+import { findHints, stuckInfo, describeMove } from '../hints.js';
+import { requestBestMove } from '../solver-client.js';
 import { displayScore } from '../scoring.js';
 import { getSettings, onSettingsChange, motionEnabled } from '../settings.js';
 import { recordGame } from '../statistics.js';
@@ -43,7 +44,12 @@ export function render(root, app) {
   const sDeals = stat('Uddelinger', 'st-deals');
   const sSets = stat('Sekvenser', 'st-sets');
   const diff = difficultyOf(session.state.suitCount);
-  const sDiff = h('div.stat.st-diff', h('span', 'Sværhedsgrad'), h('b', suitBadge(diff.suits), ` ${diff.label}`));
+  const sDiff = h(
+    'div.stat.st-diff',
+    { title: session.verified ? 'Computeren har vundet dette spil – det kan altså vindes.' : 'Tilfældigt spil' },
+    h('span', 'Sværhedsgrad'),
+    h('b', suitBadge(diff.suits), ` ${diff.label}`, session.verified ? h('i.verified', { 'aria-label': 'vindbart spil' }, '✓') : null)
+  );
 
   const toolbar = h('div.toolbar.main-tools', { role: 'toolbar', 'aria-label': 'Spilhandlinger' }, bNew, bUndo, bHint, bDeal, bPause);
   const sideTools = h('div.toolbar.side-tools', { role: 'toolbar', 'aria-label': 'Regler og indstillinger' }, bRules, bSettings);
@@ -206,11 +212,42 @@ export function render(root, app) {
     app.save();
   }
 
-  function hint() {
+  let hintToken = 0;
+
+  /** Spørger løseren om det bedste træk og lægger det forrest i tip-listen. */
+  async function buildHints(st) {
+    let list = findHints(st);
+    const thinking = setTimeout(() => toast('Leder efter det bedste træk …', { ms: 2500 }), 300);
+    let best = null;
+    try {
+      best = await Promise.race([requestBestMove(st), new Promise((r) => setTimeout(() => r(null), 3000))]);
+    } catch {
+      best = null;
+    }
+    clearTimeout(thinking);
+    if (best && best.solved && best.move) {
+      const m = best.move;
+      const first =
+        m.type === 'deal'
+          ? { kind: 'deal', useful: true, text: 'Bedste træk: del nye kort ud fra bunken.' }
+          : { kind: 'move', move: { from: m.from, index: m.index, to: m.to }, useful: true, text: describeMove(st, m).replace('Du kan flytte', 'Bedste træk: flyt') };
+      const same = (x) => x.kind === first.kind && (x.kind === 'deal' || (x.move.from === m.from && x.move.index === m.index && x.move.to === m.to));
+      list = [first, ...list.filter((x) => !same(x))];
+    } else if (best && !best.solved && session.verified && list.length) {
+      list[0] = { ...list[0], text: `${list[0].text} Computeren kan ikke finde en vej til sejr herfra – overvej at fortryde nogle træk.` };
+    }
+    return list;
+  }
+
+  async function hint() {
     if (session.paused || session.state.won) return;
     flushStaged();
     if (!hintList) {
-      hintList = findHints(session.state);
+      const st = session.state;
+      const token = ++hintToken;
+      const list = await buildHints(st);
+      if (token !== hintToken || session.state !== st || session.paused) return; // stillingen er ændret imens
+      hintList = list;
       hintIdx = 0;
     }
     if (!hintList.length) {

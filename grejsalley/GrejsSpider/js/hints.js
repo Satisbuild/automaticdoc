@@ -67,7 +67,7 @@ function fillEmptyMove(state, candidates) {
   return best;
 }
 
-function describeMove(state, move) {
+export function describeMove(state, move) {
   const src = state.columns[move.from];
   const dst = state.columns[move.to];
   const first = src[move.index];

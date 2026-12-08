@@ -7,7 +7,7 @@
 //   caches ALDRIG - et spil må ikke få en gammel cloud-save serveret, når man er offline.
 
 // <precache> (genereret af tools/update-sw.js - rediger ikke i hånden)
-const VERSION = 'f02b1dcdfb';
+const VERSION = '5a1cb2b7aa';
 const PRECACHE = [
   "/",
   "/Automatikteknikker.ico",
@@ -214,12 +214,16 @@ const PRECACHE = [
   "/grejsalley/GrejsSpider/index.html",
   "/grejsalley/GrejsSpider/",
   "/grejsalley/GrejsSpider/js/app.js",
+  "/grejsalley/GrejsSpider/js/deal-worker.js",
+  "/grejsalley/GrejsSpider/js/dealer.js",
   "/grejsalley/GrejsSpider/js/deck.js",
   "/grejsalley/GrejsSpider/js/game.js",
   "/grejsalley/GrejsSpider/js/hints.js",
   "/grejsalley/GrejsSpider/js/rules.js",
   "/grejsalley/GrejsSpider/js/scoring.js",
   "/grejsalley/GrejsSpider/js/settings.js",
+  "/grejsalley/GrejsSpider/js/solver-client.js",
+  "/grejsalley/GrejsSpider/js/solver.js",
   "/grejsalley/GrejsSpider/js/sound.js",
   "/grejsalley/GrejsSpider/js/statistics.js",
   "/grejsalley/GrejsSpider/js/storage.js",
@@ -236,6 +240,8 @@ const PRECACHE = [
   "/grejsalley/GrejsSpider/js/views/stats-view.js",
   "/grejsalley/GrejsSpider/package.json",
   "/grejsalley/GrejsSpider/tests/run-tests.js",
+  "/grejsalley/GrejsSpider/tools/solver-bench.mjs",
+  "/grejsalley/GrejsSpider/tools/tune.mjs",
   "/grejsalley/GrejsTank/css/style.css",
   "/grejsalley/GrejsTank/index.html",
   "/grejsalley/GrejsTank/",
