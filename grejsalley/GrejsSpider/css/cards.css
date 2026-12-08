@@ -1,0 +1,364 @@
+/* GrejsSpider – spillebord og kort (ren HTML/CSS, ingen billeder). */
+
+/* ---------------------------------------------------------------- bordfarver */
+:root {
+  --felt-1: #2f7d4c;
+  --felt-2: #1c5533;
+  --felt-3: #123c24;
+  --card-red: #c8102e;
+  --card-black: #1b1b1b;
+  --card-face: #fdfcf8;
+}
+:root[data-table='moss'] {
+  --felt-1: #255a3f;
+  --felt-2: #173c29;
+  --felt-3: #0d2519;
+}
+:root[data-table='blue'] {
+  --felt-1: #2c6694;
+  --felt-2: #1b4569;
+  --felt-3: #112d47;
+}
+:root[data-table='wine'] {
+  --felt-1: #7a3044;
+  --felt-2: #52192a;
+  --felt-3: #350e1a;
+}
+:root[data-table='graphite'] {
+  --felt-1: #464c53;
+  --felt-2: #2c3136;
+  --felt-3: #1c1f23;
+}
+
+.table-wrap,
+.sw-prev.sw-table {
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--felt-1) 0%, var(--felt-2) 62%, var(--felt-3) 100%);
+}
+.table-wrap::before {
+  /* diskret filtstruktur */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px);
+}
+.sw-prev.sw-table[data-table='green'] { --felt-1: #2f7d4c; --felt-2: #1c5533; --felt-3: #123c24; }
+.sw-prev.sw-table[data-table='moss'] { --felt-1: #255a3f; --felt-2: #173c29; --felt-3: #0d2519; }
+.sw-prev.sw-table[data-table='blue'] { --felt-1: #2c6694; --felt-2: #1b4569; --felt-3: #112d47; }
+.sw-prev.sw-table[data-table='wine'] { --felt-1: #7a3044; --felt-2: #52192a; --felt-3: #350e1a; }
+.sw-prev.sw-table[data-table='graphite'] { --felt-1: #464c53; --felt-2: #2c3136; --felt-3: #1c1f23; }
+
+/* ---------------------------------------------------------------- kortbagsider */
+:root,
+.sw-prev.sw-back[data-back='grejs'] {
+  --back-1: #1f4e8c;
+  --back-2: #163a6b;
+  --back-line: rgba(255, 255, 255, 0.16);
+  --back-mark: rgba(255, 255, 255, 0.55);
+}
+:root[data-back='ruby'],
+.sw-prev.sw-back[data-back='ruby'] {
+  --back-1: #a3203a;
+  --back-2: #74142a;
+  --back-line: rgba(255, 255, 255, 0.15);
+  --back-mark: rgba(255, 228, 200, 0.6);
+}
+:root[data-back='forest'],
+.sw-prev.sw-back[data-back='forest'] {
+  --back-1: #2e6b45;
+  --back-2: #1d4a2f;
+  --back-line: rgba(255, 255, 255, 0.14);
+  --back-mark: rgba(230, 255, 220, 0.55);
+}
+:root[data-back='night'],
+.sw-prev.sw-back[data-back='night'] {
+  --back-1: #2b2a4a;
+  --back-2: #19182f;
+  --back-line: rgba(242, 193, 78, 0.22);
+  --back-mark: rgba(242, 193, 78, 0.7);
+}
+.face.back,
+.sw-prev.sw-back {
+  background-color: var(--back-2);
+  background-image:
+    repeating-linear-gradient(45deg, var(--back-line) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, var(--back-line) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, var(--back-1), var(--back-2));
+}
+
+/* ---------------------------------------------------------------- bord */
+.table {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.table-scroll.paused .card-layer {
+  visibility: hidden;
+}
+.slot-layer,
+.card-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: calc(var(--cw) * 0.08);
+  border: 2px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.08);
+}
+.found-slot {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.14);
+}
+.found-slot::after {
+  content: '♠';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cw) * 0.42);
+  color: rgba(255, 255, 255, 0.1);
+}
+.found-slot.filled::after {
+  content: none;
+}
+.stock-slot.empty::after {
+  content: '↻';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cw) * 0.4);
+  color: rgba(255, 255, 255, 0.16);
+}
+.slot.hint-dst {
+  border-color: var(--hint);
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgba(95, 212, 255, 0.35), 0 0 22px rgba(95, 212, 255, 0.5);
+  animation: hint-pulse 1s ease-in-out infinite alternate;
+}
+
+/* tastaturfokus og drop-mål ligger OVER kortene, men tager ikke imod pegeren */
+.col-hit,
+.stock-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4000;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--cw) * 0.1);
+  background: transparent;
+  pointer-events: none;
+}
+.col-hit:focus-visible,
+.stock-hit:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  background: rgba(242, 193, 78, 0.06);
+}
+.col-hit.drop-ok {
+  background: rgba(95, 212, 255, 0.1);
+  box-shadow: inset 0 0 0 2px rgba(95, 212, 255, 0.55);
+}
+
+/* ---------------------------------------------------------------- kort */
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  height: var(--ch);
+  perspective: 900px;
+  transition: transform 0.26s var(--ease) var(--d, 0ms);
+  will-change: transform;
+  cursor: default;
+}
+.card:not(.down) {
+  cursor: grab;
+  touch-action: none;
+}
+.is-dragging .card,
+.card.dragging {
+  cursor: grabbing;
+}
+.card.dragging,
+.card.no-trans,
+.card.no-trans .card-in {
+  transition: none !important;
+}
+.card-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.32s var(--ease) var(--d, 0ms);
+}
+.card.down .card-in {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--cw) * 0.08);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+  box-shadow: inset 0 0 0 calc(var(--cw) * 0.045) #f4f1ea, inset 0 0 0 calc(var(--cw) * 0.055) rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.face.back::after {
+  content: '♠';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cw) * 0.36);
+  color: var(--back-mark);
+}
+.face.front {
+  background: var(--card-face);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.45);
+  color: var(--card-black);
+}
+.face.front.red {
+  color: var(--card-red);
+}
+.card.dragging .face.front {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 14px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* hjørneindeks: rang + kulør på én linje, så den kan læses i en stak */
+.ci {
+  position: absolute;
+  left: calc(var(--cw) * 0.06);
+  top: calc(var(--cw) * 0.035);
+  display: flex;
+  align-items: baseline;
+  font-size: var(--fs);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.ci b {
+  font-weight: 800;
+}
+.ci i {
+  font-style: normal;
+  margin-left: 0.04em;
+  font-size: 0.92em;
+}
+.ci.br {
+  left: auto;
+  top: auto;
+  right: calc(var(--cw) * 0.06);
+  bottom: calc(var(--cw) * 0.035);
+  transform: rotate(180deg);
+}
+.cc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: calc(var(--ch) * 0.08);
+  font-size: calc(var(--cw) * 0.5);
+  line-height: 1;
+}
+.court-c {
+  inset: calc(var(--ch) * 0.2) calc(var(--cw) * 0.16) calc(var(--ch) * 0.13);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: calc(var(--cw) * 0.05);
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.court-c b {
+  font-size: calc(var(--cw) * 0.34);
+  font-weight: 800;
+  line-height: 1;
+}
+.court-c i {
+  font-style: normal;
+  font-size: calc(var(--cw) * 0.26);
+  line-height: 1;
+}
+
+/* store tal */
+:root[data-cards='large'] .ci i {
+  font-size: 0.85em;
+}
+:root[data-cards='large'] .ci.br {
+  display: none;
+}
+
+/* små kort (mobil): skjul nederste indeks og gør centret enklere */
+.table.small .ci.br {
+  display: none;
+}
+.table.small .cc {
+  font-size: calc(var(--cw) * 0.46);
+  padding-top: calc(var(--ch) * 0.16);
+}
+.table.small .court-c {
+  inset: calc(var(--ch) * 0.3) calc(var(--cw) * 0.12) calc(var(--ch) * 0.08);
+  border: 0;
+  background: none;
+}
+.table.small .court-c i {
+  display: none;
+}
+
+/* valgt / tip / fejl */
+.card.selected .face.front {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 3px var(--accent), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.card.selected .card-in {
+  transform: translateY(-3px);
+}
+.card.hint-src .face,
+.card.hint-dst .face {
+  animation: hint-pulse 0.9s ease-in-out infinite alternate;
+}
+.card.hint-src .face.front,
+.card.hint-dst .face.front,
+.card.hint-src .face.back {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 3px var(--hint), 0 0 18px rgba(95, 212, 255, 0.65);
+}
+@keyframes hint-pulse {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.12);
+  }
+}
+.card.shake .card-in {
+  animation: shake 0.36s ease;
+}
+@keyframes shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* lyst tema: lidt lysere filt-kant */
+:root[data-theme='light'] .table-wrap {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), var(--shadow);
+}

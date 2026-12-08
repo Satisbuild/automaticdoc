@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="dark" data-table="green" data-back="grejs" data-cards="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GrejsSpider – Spider Solitaire i GrejsAlley</title>
+  <meta name="description" content="GrejsSpider: det klassiske Spider Solitaire – spil alene med 1, 2 eller 4 kulører, læg kortene i rækkefølge, og ryd hele bordet. Alt gemmes lokalt i din browser.">
+  <meta name="application-name" content="GrejsSpider">
+  <meta name="theme-color" content="#14181b">
+  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script>
+    // Tema og bord før første tegning (undgår et blink).
+    try {
+      var raw = JSON.parse(localStorage.getItem('grejsSpider_settings_v1') || 'null');
+      var s = (raw && raw.data) || {};
+      var r = document.documentElement;
+      if (s.theme === 'light' || s.theme === 'dark') r.dataset.theme = s.theme;
+      if (typeof s.table === 'string') r.dataset.table = s.table;
+      if (typeof s.cardBack === 'string') r.dataset.back = s.cardBack;
+      if (typeof s.cardDesign === 'string') r.dataset.cards = s.cardDesign;
+    } catch (e) { /* standardindstillinger */ }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Spring til indhold</a>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="GrejsSpider – forside">
+      <img class="brand-logo" src="assets/icons/logo.svg" alt="" width="30" height="30">
+      <span class="brand-name">Grejs<b>Spider</b></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Hovedmenu"></nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="sound-btn" type="button" aria-label="Lyd til/fra"></button>
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Skift tema"></button>
+      <a class="back-link" href="../GREJSALLEY.html" title="Tilbage til GrejsAlley"><span aria-hidden="true">←</span><span class="back-text"> GrejsAlley</span></a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <noscript><p style="padding:24px">GrejsSpider kræver JavaScript.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

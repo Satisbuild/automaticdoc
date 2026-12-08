@@ -1,0 +1,263 @@
+/* GrejsSpider – tilpasning til tablet og mobil. */
+
+/* Mellemstore skærme: status under værktøjerne */
+@media (max-width: 1180px) {
+  .statusbar {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+  .side-tools {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-link span,
+  .back-text {
+    display: none;
+  }
+  .nav-link {
+    padding: 0 10px;
+  }
+  .side-tools .tool span {
+    display: none;
+  }
+  .side-tools .tool {
+    padding: 0 10px;
+  }
+  .diff-grid,
+  .quick-links {
+    grid-template-columns: 1fr;
+  }
+  .diff-tile {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'badge name short' 'badge desc desc';
+    align-items: center;
+    gap: 0 14px;
+    padding: 14px 16px;
+  }
+  .diff-tile .suit-badge {
+    grid-area: badge;
+    margin: 0;
+  }
+  .diff-tile b {
+    grid-area: name;
+  }
+  .diff-tile small {
+    grid-area: short;
+  }
+  .diff-tile > span:last-child {
+    grid-area: desc;
+  }
+}
+
+/* Mobil: handlinger i en bundbjælke inden for tommelfingerens rækkevidde */
+@media (max-width: 720px) {
+  :root {
+    --top-h: 52px;
+    --bottom-h: 62px;
+  }
+  .topbar {
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .brand-name {
+    font-size: 1.05rem;
+  }
+  .nav {
+    margin-left: 0;
+    gap: 0;
+    justify-content: flex-end;
+  }
+  .top-actions {
+    margin-left: 0;
+    gap: 0;
+  }
+  .icon-btn,
+  .nav-link,
+  .back-link {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .game {
+    padding: 6px 6px calc(var(--bottom-h) + 6px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .game-head {
+    gap: 6px;
+  }
+  .main-tools {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    height: calc(var(--bottom-h) + env(safe-area-inset-bottom));
+    padding: 6px 6px env(safe-area-inset-bottom);
+    gap: 4px;
+    background: color-mix(in srgb, var(--panel) 96%, transparent);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+  .main-tools .tool {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 50px;
+    padding: 0 2px;
+    font-size: 0.68rem;
+    border: 0;
+    background: transparent;
+  }
+  .main-tools .tool .ico {
+    width: 22px;
+    height: 22px;
+  }
+  #t-new {
+    background: transparent;
+    color: var(--accent);
+  }
+  .side-tools {
+    position: fixed;
+    top: calc(var(--top-h) + 6px);
+    right: 6px;
+    display: none;
+  }
+  .statusbar {
+    order: 0;
+    padding: 4px 8px;
+    gap: 2px 8px;
+  }
+  .stat span {
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+  }
+  .stat b {
+    font-size: 0.9rem;
+  }
+  .st-diff {
+    display: none;
+  }
+  .banner {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+  .table-wrap {
+    border-radius: var(--radius);
+  }
+  .toast {
+    bottom: calc(var(--bottom-h) + 12px + env(safe-area-inset-bottom));
+  }
+
+  .page {
+    padding: 16px 14px 48px;
+  }
+  .page-title {
+    font-size: 1.6rem;
+  }
+  .hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .fan {
+    transform: scale(0.75);
+    transform-origin: left center;
+    height: 140px;
+    margin: -10px 0 -14px;
+  }
+  .continue-actions {
+    width: 100%;
+  }
+  .continue-actions .btn.primary {
+    flex: 1;
+  }
+  .set-card,
+  .rule-sec {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .set-row select {
+    max-width: 55%;
+  }
+  .dialog-body {
+    padding: 10px 16px 18px;
+  }
+  .dialog-head {
+    padding-left: 16px;
+  }
+}
+
+/* Liggende telefon: meget lav højde – gør toppen kompakt */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --top-h: 44px;
+  }
+  .brand-logo {
+    width: 24px;
+    height: 24px;
+  }
+  .game {
+    padding-top: 4px;
+    gap: 4px;
+  }
+  .tool {
+    height: 34px;
+  }
+  .stat b {
+    font-size: 0.88rem;
+  }
+  .banner {
+    display: none !important;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .main-tools {
+    position: static;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  .main-tools .tool {
+    flex: none;
+    flex-direction: row;
+    height: 34px;
+    font-size: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0 8px;
+  }
+  .main-tools .tool span {
+    display: none;
+  }
+  .game {
+    padding-bottom: 6px;
+  }
+  .statusbar {
+    order: 0;
+    flex-basis: auto;
+    flex: 1;
+  }
+  .toast {
+    bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-card {
+    animation: none;
+  }
+}
