@@ -25,3 +25,10 @@ if [ -d Grejs_Budget ]; then
   node Grejs_Budget/scripts/stamp-service-worker.js || exit 1
   git add Grejs_Budget/index.html Grejs_Budget/service-worker.js
 fi
+
+# GrejsDart: kører testene af spillogikken og versionerer appens filer til offline-brug.
+if [ -d GrejsDart ]; then
+  node GrejsDart/scripts/run-tests.js > /dev/null || { node GrejsDart/scripts/run-tests.js; exit 1; }
+  node GrejsDart/scripts/stamp-service-worker.js || exit 1
+  git add GrejsDart/index.html GrejsDart/service-worker.js
+fi

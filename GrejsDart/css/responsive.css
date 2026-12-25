@@ -1,0 +1,79 @@
+/* Tilpasning til små iPhones, liggende format og større skærme. */
+
+/* Små skærme (iPhone SE, mini) */
+@media (max-width: 374px) {
+  .page { padding-left: calc(var(--sal) + 12px); padding-right: calc(var(--sar) + 12px); }
+  .page-head h1 { font-size: 30px; }
+  .hero { margin-left: calc(-12px - var(--sal)); margin-right: calc(-12px - var(--sar)); padding-left: calc(12px + var(--sal)); padding-right: calc(12px + var(--sar)); }
+  .stat-tiles { gap: 6px; }
+  .tile b { font-size: 20px; }
+  .preset b { font-size: 19px; }
+  .key { font-size: 23px; border-radius: 12px; }
+  .key.fn, .key.mod { font-size: 13px; }
+  .key.enter { font-size: 17px; }
+  .keys { gap: 5px; }
+  .result-hl { grid-template-columns: repeat(2, 1fr); }
+  .turn-head, .turn-row { grid-template-columns: 22px minmax(50px, 1fr) minmax(70px, 1.6fr) 46px 34px 14px; gap: 4px; padding: 0 8px; }
+}
+
+/* Lave skærme i stående format: kompakt kamplayout */
+@media (max-height: 700px) and (orientation: portrait) {
+  .pc-score { font-size: clamp(48px, 14vw, 72px); margin: 8px 0 4px; }
+  .kp-display { min-height: 54px; padding: 6px 10px; margin-bottom: 6px; }
+  .quick { margin-bottom: 6px; }
+  .chip-btn { height: 32px; }
+  .key { min-height: 44px; }
+  .ck-cell { min-height: 34px; }
+  .hero-text { min-height: 120px; padding: 10px 0 18px; }
+}
+
+/* Liggende format på telefon: tavle til venstre, tastatur til højre */
+@media (orientation: landscape) and (max-height: 540px) {
+  body.has-tabbar { padding-bottom: calc(50px + var(--sab)); }
+  :root { --tabbar-h: 50px; }
+  .tabbar a { flex-direction: row; gap: 6px; font-size: 12px; }
+  .tabbar a .ico { width: 21px; height: 21px; }
+
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); grid-template-rows: auto minmax(0, 1fr); }
+  .play-top-wrap { grid-column: 1 / -1; }
+  .play-top { padding: 4px 12px 2px; }
+  .play-main { grid-column: 1; grid-row: 2; padding-bottom: 8px; }
+  .play-keys { grid-column: 2; grid-row: 2; overflow-y: auto; padding-top: 0; background: none; }
+  .pc-score { font-size: clamp(44px, 10vh, 72px); margin: 6px 0 4px; }
+  .key { min-height: max(38px, calc((100vh - 230px) / 5)); font-size: 21px; }
+  .key.big { min-height: 64px; }
+  .kp-display { min-height: 50px; padding: 4px 10px; margin-bottom: 6px; }
+  .quick { margin-bottom: 6px; }
+  .chip-btn { height: 30px; }
+  .board.many { grid-template-columns: 1fr 1fr; }
+
+  .tavle.n2 .tv-grid { grid-template-columns: 1fr 1fr; }
+  .tavle.n3 .tv-grid { grid-template-columns: repeat(3, 1fr); }
+  .tavle.n4 .tv-grid, .tavle.n5 .tv-grid, .tavle.n6 .tv-grid, .tavle.n7 .tv-grid, .tavle.n8 .tv-grid, .tavle.n9 .tv-grid { grid-template-columns: repeat(4, 1fr); }
+  .tv-score { font-size: clamp(48px, 22vh, 150px); }
+  .tavle .tv-actions .btn { min-height: 44px; }
+
+  .result-hl { grid-template-columns: repeat(4, 1fr); }
+  .hero-board { right: 0; }
+}
+
+/* Tablets og computer */
+@media (min-width: 720px) {
+  .page { padding-top: calc(var(--sat) + 28px); }
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  .records { grid-template-columns: 1fr 1fr; }
+  .play { max-width: 900px; margin: 0 auto; }
+  .play-keys { max-width: 520px; width: 100%; margin: 0 auto; }
+  .board.many { grid-template-columns: 1fr 1fr; }
+}
+
+@media (hover: hover) {
+  a.row:hover, button.row:hover, .record:hover { background: var(--card-2); }
+  .key:hover { filter: brightness(1.12); }
+}
+
+/* To spillere på smal skærm: legs/sets-mærket må gå på ny linje, så navnet kan ses */
+@media (max-width: 430px) {
+  .board.n2 .pc-top { flex-wrap: wrap; row-gap: 6px; }
+  .board.n2 .pc-name { min-width: 52%; }
+}

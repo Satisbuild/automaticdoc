@@ -1,0 +1,20 @@
+{
+  "name": "Grejs Dart",
+  "short_name": "Grejs Dart",
+  "description": "Dartscorer med spillerprofiler, statistik og kamphistorik.",
+  "lang": "da",
+  "id": "/GrejsDart/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07090a",
+  "theme_color": "#07090a",
+  "categories": ["games", "sports", "utilities"],
+  "icons": [
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
