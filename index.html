@@ -1,444 +1,582 @@
 <!DOCTYPE html>
-<html lang="da" class="dark">
+<html lang="da">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Automatiktekniker Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Automatik Hjælp · Værktøjer til automatikteknikere</title>
+    <meta name="description" content="Beregnere, sekvensdiagrammer, noter, PDF-værktøjer og meget mere til automatikteknikere – samlet ét sted og klar til brug i browseren.">
     <link rel="icon" href="Automatikteknikker.ico" type="image/x-icon">
     <!-- PWA -->
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#05080f">
     <link rel="apple-touch-icon" href="/icons/icon-180.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Automatik Hjælp">
-    <!-- Google Fonts: Inter -->
+    <!-- Skrifttyper -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/home.css">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-blue-500 selection:text-white">
+<body>
+    <a class="skip" href="#indhold">Gå til indhold</a>
 
-    <!-- Top Glow Effect -->
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-blue-600/10 blur-[120px] pointer-events-none rounded-full"></div>
+    <!-- Baggrund: diskret gitter + lys -->
+    <div class="bg" aria-hidden="true">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow-a"></div>
+        <div class="bg-glow bg-glow-b"></div>
+    </div>
 
-    <!-- Header / Navigation -->
-    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="p-2 bg-blue-600/10 border border-blue-500/20 rounded-xl text-blue-400">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+    <!-- ===================== Navigation ===================== -->
+    <header class="nav" id="nav">
+        <div class="nav-inner container">
+            <a class="brand" href="#top" aria-label="Automatik Hjælp – til toppen">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bm-g)" />
+                        <path d="M8 11h5l3 5h8M8 21h4l3-5" stroke="#E6FBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="24" cy="16" r="2.4" fill="#05080f" stroke="#E6FBFF" stroke-width="1.8" />
+                        <circle cx="8" cy="11" r="1.6" fill="#E6FBFF" /><circle cx="8" cy="21" r="1.6" fill="#E6FBFF" />
+                        <defs><linearGradient id="bm-g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#22D3EE" /><stop offset="1" stop-color="#2563EB" /></linearGradient></defs>
                     </svg>
-                </div>
-                <span class="text-lg font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-                    Automatik Hjælp
                 </span>
+                <span class="brand-text">Automatik<span>Hjælp</span></span>
+            </a>
+
+            <nav class="nav-links" aria-label="Hovedmenu">
+                <a href="#vaerktoejer">Værktøjer</a>
+                <a href="#beregnere">Beregnere</a>
+                <a href="#nyt">Nyt</a>
+                <a href="grejsalley/GREJSALLEY.html">GrejsAlley</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="search-trigger" type="button" data-open-search aria-label="Søg i værktøjer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <span class="search-trigger-text">Søg efter værktøjer…</span>
+                    <kbd class="kbd">/</kbd>
+                </button>
+                <button class="icon-btn install-btn" type="button" id="installBtn" hidden aria-label="Installér som app">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" /></svg>
+                    <span>Installér</span>
+                </button>
+                <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Åbn menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16" /><path class="l2" d="M4 12h16" /><path class="l3" d="M4 17h16" /></svg>
+                </button>
             </div>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                Skole & Værktøjer
-            </span>
+        </div>
+
+        <!-- Mobilmenu -->
+        <div class="mobile-menu" id="mobileMenu" hidden>
+            <nav class="container" aria-label="Mobilmenu">
+                <a href="#vaerktoejer"><span>Alle værktøjer</span><span class="mm-arrow">→</span></a>
+                <a href="#beregnere"><span>Hurtige beregnere</span><span class="mm-arrow">→</span></a>
+                <a href="#nyt"><span>Nyt på siden</span><span class="mm-arrow">→</span></a>
+                <a href="grejsalley/GREJSALLEY.html"><span>GrejsAlley</span><span class="mm-arrow">→</span></a>
+                <a href="DelApps/"><span>Grejs Apps</span><span class="mm-arrow">→</span></a>
+            </nav>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col justify-center">
-        
-        <!-- Hero Section -->
-        <div class="text-center max-w-3xl mx-auto mb-14">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-6">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                </span>
-                Automatiktekniker Portalen
+    <main id="indhold">
+
+        <!-- ===================== Hero ===================== -->
+        <section class="hero" id="top">
+            <div class="container hero-inner">
+                <div class="hero-copy">
+                    <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>Platform for automatikteknikere</p>
+                    <h1 class="hero-title reveal">Værktøjerne til <span class="grad">automatik&shy;teknik</span> – samlet ét sted.</h1>
+                    <p class="hero-lead reveal">Beregnere til el, motor, kabler, hydraulik og pneumatik. Sekvensdiagrammer, noter, PDF-værktøjer og fildeling – klar i browseren, uden installation.</p>
+                    <div class="hero-cta reveal">
+                        <a class="btn btn-primary" href="#vaerktoejer">
+                            Udforsk værktøjerne
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                        </a>
+                        <a class="btn btn-ghost" href="automatikhjælpemidler.html">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h3" /></svg>
+                            Åbn beregnere
+                        </a>
+                    </div>
+                    <dl class="hero-stats reveal">
+                        <div><dt>Værktøjer</dt><dd id="statTools">17</dd></div>
+                        <div><dt>Beregnere</dt><dd>7</dd></div>
+                        <div><dt>Installation</dt><dd>0</dd></div>
+                    </dl>
+                </div>
+
+                <!-- Teknisk illustration: PLC → kontaktor → motor, sensor-input og ladder-strenge -->
+                <div class="hero-visual reveal" aria-hidden="true">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <span class="dots"><i></i><i></i><i></i></span>
+                            <span class="panel-title">PLC-01 · RUN</span>
+                            <span class="panel-status"><i></i>Online</span>
+                        </div>
+                        <svg class="schematic" viewBox="0 0 520 360" fill="none">
+                            <defs>
+                                <linearGradient id="trace" x1="0" x2="1"><stop stop-color="#22D3EE" /><stop offset="1" stop-color="#3B82F6" /></linearGradient>
+                                <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1E293B" /></pattern>
+                            </defs>
+                            <rect width="520" height="360" fill="url(#dots)" />
+
+                            <!-- Ladder-diagram til venstre -->
+                            <g class="ladder" stroke="#334155" stroke-width="2">
+                                <path d="M24 40v280M196 40v280" />
+                                <path d="M24 80h40M84 80h40M144 80h52" />
+                                <path d="M24 150h40M84 150h60M164 150h32" />
+                                <path d="M24 220h40M84 220h40M144 220h52" />
+                                <path d="M24 290h100M144 290h52" />
+                            </g>
+                            <g class="contacts" stroke="#64748B" stroke-width="2">
+                                <path d="M64 68v24M84 68v24" /><path d="M124 68v24M144 68v24M126 90l16-20" />
+                                <path d="M64 138v24M84 138v24" /><circle cx="154" cy="150" r="10" />
+                                <path d="M64 208v24M84 208v24" /><path d="M124 208v24M144 208v24" />
+                                <circle cx="134" cy="290" r="10" />
+                            </g>
+                            <g class="ladder-labels" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="10">
+                                <text x="56" y="60">I0.0</text><text x="116" y="60">I0.1</text>
+                                <text x="56" y="130">M1.0</text><text x="144" y="130">Q0.0</text>
+                                <text x="56" y="200">I0.2</text><text x="116" y="200">T1</text>
+                                <text x="124" y="270">Q0.1</text>
+                            </g>
+                            <!-- Strøm der løber i aktive strenge -->
+                            <path class="flow f1" d="M24 80h40M84 80h40M144 80h52" stroke="url(#trace)" stroke-width="2.5" />
+                            <path class="flow f2" d="M24 150h40M84 150h60" stroke="url(#trace)" stroke-width="2.5" />
+                            <path class="flow f3" d="M24 290h100" stroke="url(#trace)" stroke-width="2.5" />
+
+                            <!-- PLC-modul -->
+                            <g transform="translate(236 56)">
+                                <rect width="112" height="200" rx="12" fill="#0B1220" stroke="#1E3A5F" stroke-width="1.5" />
+                                <rect x="10" y="12" width="92" height="26" rx="6" fill="#0F1B2E" />
+                                <text x="20" y="30" fill="#7DD3FC" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500">CPU 1214</text>
+                                <g font-family="JetBrains Mono, monospace" font-size="8" fill="#475569">
+                                    <text x="14" y="58">IN</text><text x="74" y="58">OUT</text>
+                                </g>
+                                <g class="leds">
+                                    <circle class="led l1" cx="20" cy="72" r="4" /><circle class="led l2" cx="20" cy="90" r="4" /><circle class="led l3" cx="20" cy="108" r="4" /><circle class="led l4" cx="20" cy="126" r="4" />
+                                    <circle class="led o1" cx="92" cy="72" r="4" /><circle class="led o2" cx="92" cy="90" r="4" /><circle class="led o3" cx="92" cy="108" r="4" /><circle class="led o4" cx="92" cy="126" r="4" />
+                                </g>
+                                <g fill="#1E293B">
+                                    <rect x="34" y="66" width="44" height="66" rx="4" />
+                                </g>
+                                <g stroke="#334155" stroke-width="1"><path d="M40 78h32M40 90h32M40 102h32M40 114h20" /></g>
+                                <rect x="10" y="150" width="92" height="38" rx="6" fill="#0F1B2E" />
+                                <g fill="#334155"><rect x="18" y="160" width="10" height="18" rx="2" /><rect x="34" y="160" width="10" height="18" rx="2" /><rect x="50" y="160" width="10" height="18" rx="2" /><rect x="66" y="160" width="10" height="18" rx="2" /><rect x="82" y="160" width="10" height="18" rx="2" /></g>
+                            </g>
+
+                            <!-- Ledninger PLC → kontaktor → motor -->
+                            <path class="wire" d="M348 128h40v-40h36" stroke="#1E3A5F" stroke-width="2" />
+                            <path class="flow f4" d="M348 128h40v-40h36" stroke="url(#trace)" stroke-width="2.5" />
+                            <path class="wire" d="M348 146h60v96h16" stroke="#1E3A5F" stroke-width="2" />
+
+                            <!-- Kontaktor K1 -->
+                            <g transform="translate(424 66)">
+                                <rect width="60" height="44" rx="8" fill="#0B1220" stroke="#1E3A5F" stroke-width="1.5" />
+                                <text x="30" y="27" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11">K1</text>
+                            </g>
+                            <path class="wire" d="M454 110v40" stroke="#1E3A5F" stroke-width="2" />
+                            <path class="flow f5" d="M454 110v40" stroke="url(#trace)" stroke-width="2.5" />
+
+                            <!-- Motor M 3~ -->
+                            <g transform="translate(454 186)">
+                                <circle r="34" fill="#0B1220" stroke="#22D3EE" stroke-opacity=".55" stroke-width="1.5" />
+                                <g class="rotor"><path d="M0-22v8M0 14v8M-22 0h8M14 0h8" stroke="#22D3EE" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" /></g>
+                                <text y="2" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="15" font-weight="700">M</text>
+                                <text y="17" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono, monospace" font-size="9">3~</text>
+                            </g>
+
+                            <!-- Sensor B1 -->
+                            <g transform="translate(424 230)">
+                                <rect width="60" height="24" rx="12" fill="#0B1220" stroke="#1E3A5F" stroke-width="1.5" />
+                                <circle class="sensor" cx="14" cy="12" r="4" />
+                                <text x="38" y="16" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">B1</text>
+                            </g>
+                            <g class="waves" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round">
+                                <path d="M492 236c4 4 4 8 0 12" /><path d="M500 232c7 7 7 13 0 20" />
+                            </g>
+                        </svg>
+                        <div class="panel-foot">
+                            <span><b>Q0.0</b> Motor kører</span>
+                            <span class="mono">scan 4 ms</span>
+                        </div>
+                    </div>
+                    <div class="float-chip chip-a"><span class="fc-dot"></span>Kabel · 2,5 mm² OK</div>
+                    <div class="float-chip chip-b"><span class="fc-dot cyan"></span>P = √3 · U · I · cos φ</div>
+                </div>
             </div>
-            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-                Alt hvad du har brug for i <span class="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">skoleforløbet</span>
-            </h1>
-            <p class="text-slate-400 text-lg sm:text-xl leading-relaxed">
-                Hurtig adgang til beregnere, sekvensdiagrammer, fildeling og pausespil.
-            </p>
-        </div>
+        </section>
 
-        <!-- Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-            <!-- Card: Automatikhjælpemidler -->
-            <a href="automatikhjælpemidler.html" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <span class="text-xs font-medium text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">7 beregnere</span>
+        <!-- ===================== Hurtige beregnere ===================== -->
+        <section class="quick" id="beregnere" aria-labelledby="quickTitle">
+            <div class="container">
+                <div class="quick-bar reveal">
+                    <h2 class="quick-title" id="quickTitle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" /></svg>
+                        Hurtige beregnere
+                    </h2>
+                    <div class="quick-list">
+                        <a href="automatikhjælpemidler.html#el">El &amp; effekt</a>
+                        <a href="automatikhjælpemidler.html#motor">Motor</a>
+                        <a href="automatikhjælpemidler.html#kabel">Kabeldimensionering</a>
+                        <a href="automatikhjælpemidler.html#hydraulik">Hydraulik</a>
+                        <a href="automatikhjælpemidler.html#pneumatik">Pneumatik</a>
+                        <a href="automatikhjælpemidler.html#talsystemer">Talsystemer</a>
+                        <a href="Pressure%20Drop/">Tryktab i rør</a>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">Automatikhjælpemidler</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">El og effekt, motor, kabeldimensionering, hydraulik, pneumatik, talsystemer og tryktab i rør samlet ét sted.</p>
                 </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-amber-400 group-hover:translate-x-1 transition-transform">
-                    Åbn beregnere <span class="ml-1">→</span>
-                </div>
-            </a>
+            </div>
+        </section>
 
-            <!-- Card: Sekvens Studio -->
-            <a href="https://sekvens.systematisk.dk/sekvens" target="_blank" rel="noopener noreferrer" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path>
-                            </svg>
-                        </div>
-                        <span class="text-xs font-medium text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20 flex items-center gap-1">
-                            Ekstern ↗
-                        </span>
+        <!-- ===================== Genveje (favoritter + senest åbnet) ===================== -->
+        <section class="section shortcuts" id="genveje" aria-labelledby="shortcutsTitle" hidden>
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">Dine genveje</p>
+                        <h2 class="section-title" id="shortcutsTitle">Fortsæt hvor du slap</h2>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">Sekvens Studio</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Tegn sekvensdiagrammer efter IEC-standarder og eksportér hurtigt dine projekter.</p>
+                    <button class="text-btn" type="button" id="clearRecent">Ryd historik</button>
                 </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-cyan-400 group-hover:translate-x-1 transition-transform">
-                    Gå til Sekvens Studio <span class="ml-1">↗</span>
-                </div>
-            </a>
-
-            <!-- Card: FileDrop -->
-            <a href="https://drop.systematisk.dk/" target="_blank" rel="noopener noreferrer" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 0115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                            </svg>
-                        </div>
-                        <span class="text-xs font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1">
-                            Fildeling ↗
-                        </span>
+                <div class="shortcut-rows">
+                    <div class="shortcut-row" id="favRow" hidden>
+                        <h3 class="row-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" /></svg>Favoritter</h3>
+                        <ul class="pill-list" id="favList"></ul>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors">FileDrop</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Send filer nemt via en 4-tegns kode. Filerne slettes automatisk efter 24 timer.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:translate-x-1 transition-transform">
-                    Send eller modtag fil <span class="ml-1">↗</span>
-                </div>
-            </a>
-
-            <!-- Card: Systematisk CAS -->
-            <a href="https://cas.systematisk.dk/" target="_blank" rel="noopener noreferrer" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-sky-500/10 border border-sky-500/20 text-sky-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <span class="text-xs font-medium text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/20 flex items-center gap-1">
-                            Matematik ↗
-                        </span>
+                    <div class="shortcut-row" id="recentRow" hidden>
+                        <h3 class="row-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>Senest åbnet</h3>
+                        <ul class="pill-list" id="recentList"></ul>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Systematisk CAS</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Beregninger, ligninger og grafer, regnet ud og gemt i din browser.</p>
                 </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-sky-400 group-hover:translate-x-1 transition-transform">
-                    Åbn CAS <span class="ml-1">↗</span>
-                </div>
-            </a>
+            </div>
+        </section>
 
-            <!-- Card: PDF Konverter -->
-            <a href="PDF_Konverter/kombinere/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-teal-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-teal-500/10 border border-teal-500/20 text-teal-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
-                            </svg>
-                        </div>
-                        <span class="text-xs font-medium text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded-full border border-teal-500/20">
-                            Saml PDF
-                        </span>
+        <!-- ===================== Alle værktøjer ===================== -->
+        <section class="section" id="vaerktoejer" aria-labelledby="toolsTitle">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">Oversigt</p>
+                        <h2 class="section-title" id="toolsTitle">Alle værktøjer og ressourcer</h2>
+                        <p class="section-lead">Filtrér efter kategori eller søg direkte. Tryk på stjernen for at gemme et værktøj som favorit.</p>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-teal-400 transition-colors">PDF Konverter</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Saml PDF'er, Word-dokumenter og billeder i én PDF-fil – i den rækkefølge, du vælger.</p>
                 </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-teal-400 group-hover:translate-x-1 transition-transform">
-                    Åbn PDF Konverter <span class="ml-1">→</span>
-                </div>
-            </a>
 
-            <!-- Card: Konverter -->
-            <a href="Konverter/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                            </svg>
+                <div class="toolbar">
+                    <div class="filter-wrap">
+                        <div class="filters" role="toolbar" aria-label="Filtrér efter kategori" id="filters">
+                            <button type="button" class="filter is-active" data-filter="alle" aria-pressed="true">Alle <span class="count"></span></button>
+                            <button type="button" class="filter" data-filter="automatik" aria-pressed="false"><i class="dot c-automatik"></i>Automatik <span class="count"></span></button>
+                            <button type="button" class="filter" data-filter="filer" aria-pressed="false"><i class="dot c-filer"></i>Filer &amp; apps <span class="count"></span></button>
+                            <button type="button" class="filter" data-filter="okonomi" aria-pressed="false"><i class="dot c-okonomi"></i>Økonomi <span class="count"></span></button>
+                            <button type="button" class="filter" data-filter="fritid" aria-pressed="false"><i class="dot c-fritid"></i>Fritid <span class="count"></span></button>
+                            <button type="button" class="filter" data-filter="spil" aria-pressed="false"><i class="dot c-spil"></i>Spil <span class="count"></span></button>
+                            <button type="button" class="filter" data-filter="favoritter" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" /></svg>Favoritter <span class="count"></span>
+                            </button>
                         </div>
-                        <span class="text-xs font-medium text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20">
-                            I browseren
-                        </span>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-indigo-400 transition-colors">Konverter</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Lav tekst, HTML, billeder og lyd om til PDF, og PDF om til Word og Kindle. Ingen installation.</p>
+                    <label class="inline-search">
+                        <span class="sr-only">Filtrér værktøjer</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                        <input type="search" id="gridSearch" placeholder="Filtrér værktøjer…" autocomplete="off" spellcheck="false">
+                    </label>
                 </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-indigo-400 group-hover:translate-x-1 transition-transform">
-                    Åbn Konverter <span class="ml-1">→</span>
-                </div>
-            </a>
 
-            <!-- Card: Automatik Noter -->
-            <a href="https://automatik.systematisk.dk/" target="_blank" rel="noopener noreferrer" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-violet-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-violet-500/10 border border-violet-500/20 text-violet-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m-8 5h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2zm2-14h.01"></path>
-                            </svg>
+                <p class="result-note" id="resultNote" aria-live="polite"></p>
+
+                <div class="tool-grid" id="toolGrid">
+
+                    <article class="tool c-automatik" data-id="hjaelpemidler" data-cat="automatik" data-added="2026-09-30" data-keywords="beregner el effekt motor kabel kabeldimensionering hydraulik pneumatik talsystemer binær hex tryktab rør ohm">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z" /></svg></span>
+                            <span class="tool-tag">7 beregnere</span>
                         </div>
-                        <span class="text-xs font-medium text-violet-400 bg-violet-500/10 px-2.5 py-1 rounded-full border border-violet-500/20 flex items-center gap-1">
-                            Noter ↗
-                        </span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-violet-400 transition-colors">Automatik Noter</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Samling af noter og materiale til automatikteknikeruddannelsen.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-violet-400 group-hover:translate-x-1 transition-transform">
-                    Åbn Automatik Noter <span class="ml-1">↗</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="automatikhjælpemidler.html">Automatikhjælpemidler</a></h3>
+                        <p class="tool-desc">El og effekt, motor, kabeldimensionering, hydraulik, pneumatik, talsystemer og tryktab i rør samlet ét sted.</p>
+                        <span class="tool-cta">Åbn beregnere <span aria-hidden="true">→</span></span>
+                    </article>
 
-            <!-- Card: GREJSALLEY -->
-            <a href="grejsalley/GREJSALLEY.html" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2H5z"></path>
-                            </svg>
+                    <article class="tool c-automatik" data-id="sekvens" data-cat="automatik" data-added="2026-09-04" data-external data-keywords="sekvensdiagram iec grafcet diagram tegn eksport">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10V7m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2" /></svg></span>
+                            <span class="tool-tag">Ekstern</span>
                         </div>
-                        <span class="text-xs font-medium text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">Spil</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-purple-400 transition-colors">GREJSALLEY</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Spil i skolen uden om blokeringer på netværket.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-purple-400 group-hover:translate-x-1 transition-transform">
-                    Start spil <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="https://sekvens.systematisk.dk/sekvens" target="_blank" rel="noopener noreferrer">Sekvens Studio</a></h3>
+                        <p class="tool-desc">Tegn sekvensdiagrammer efter IEC-standarder og eksportér hurtigt dine projekter.</p>
+                        <span class="tool-cta">Gå til Sekvens Studio <span aria-hidden="true">↗</span></span>
+                    </article>
 
-            <!-- Card: Monster Energy Clicker -->
-            <a href="Monster_Energy.html" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-green-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-green-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-green-500/10 border border-green-500/20 text-green-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L5.6 15.12a2 2 0 00-1.183.12l-1.2.514A2 2 0 002 17.597V19a2 2 0 002 2h16a2 2 0 002-2v-1.403a2 2 0 00-1.172-1.832l-1.4-.537z"></path>
-                            </svg>
+                    <article class="tool c-automatik" data-id="noter" data-cat="automatik" data-added="2026-09-23" data-external data-keywords="noter materiale uddannelse skole undervisning">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m-8 5h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Zm2-14h.01" /></svg></span>
+                            <span class="tool-tag">Noter</span>
                         </div>
-                        <span class="text-xs font-medium text-green-400 bg-green-500/10 px-2.5 py-1 rounded-full border border-green-500/20">Mini-game</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-green-400 transition-colors">Monster Energy Clicker</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Hvor mange energidrikke kan du klikke dig til i pausen?</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-green-400 group-hover:translate-x-1 transition-transform">
-                    Spil nu <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="https://automatik.systematisk.dk/" target="_blank" rel="noopener noreferrer">Automatik Noter</a></h3>
+                        <p class="tool-desc">Samling af noter og materiale til automatikteknikeruddannelsen.</p>
+                        <span class="tool-cta">Åbn Automatik Noter <span aria-hidden="true">↗</span></span>
+                    </article>
 
-            <!-- Card: Grejs Film Guide -->
-            <a href="filmguide/index.html" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-rose-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path>
-                            </svg>
+                    <article class="tool c-automatik" data-id="cas" data-cat="automatik" data-added="2026-10-09" data-external data-keywords="cas matematik ligninger grafer lommeregner">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l3.5-5 3 3L18 6" /><path d="M15 6h3v3" /></svg></span>
+                            <span class="tool-tag">Matematik</span>
                         </div>
-                        <span class="text-xs font-medium text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-full border border-rose-500/20">Film</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-rose-400 transition-colors">Grejs Film Guide</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Se Marvel, Transformers og andre filmserier i den rækkefølge, der giver mest mening.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-rose-400 group-hover:translate-x-1 transition-transform">
-                    Åbn filmguiden <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="https://cas.systematisk.dk/" target="_blank" rel="noopener noreferrer">Systematisk CAS</a></h3>
+                        <p class="tool-desc">Beregninger, ligninger og grafer, regnet ud og gemt i din browser.</p>
+                        <span class="tool-cta">Åbn CAS <span aria-hidden="true">↗</span></span>
+                    </article>
 
-            <!-- Card: Grejs Budget -->
-            <a href="Grejs_Budget/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-teal-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-teal-500/10 border border-teal-500/20 text-teal-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7V5.5A1.5 1.5 0 0017.5 4H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5M7 15l3-3 2 2 4-4"></path>
-                            </svg>
+                    <article class="tool c-filer" data-id="pdfkonverter" data-cat="filer" data-added="2026-10-13" data-keywords="pdf saml kombiner flet word billeder dokument">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M8 7v8a2 2 0 0 0 2 2h6M8 7V5a2 2 0 0 1 2-2h4.586a1 1 0 0 1 .707.293l4.414 4.414a1 1 0 0 1 .293.707V15a2 2 0 0 1-2 2h-2M8 7H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2" /></svg></span>
+                            <span class="tool-tag">Saml PDF</span>
                         </div>
-                        <span class="text-xs font-medium text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded-full border border-teal-500/20">Økonomi</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-teal-400 transition-colors">Grejs Budget</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Importér bankudtog, få dem kategoriseret, læg budget og se hvor pengene bliver af. Alle data bliver i din browser.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-teal-400 group-hover:translate-x-1 transition-transform">
-                    Åbn Grejs Budget <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="PDF_Konverter/kombinere/">PDF Konverter</a></h3>
+                        <p class="tool-desc">Saml PDF'er, Word-dokumenter og billeder i én PDF-fil – i den rækkefølge, du vælger.</p>
+                        <span class="tool-cta">Åbn PDF Konverter <span aria-hidden="true">→</span></span>
+                    </article>
 
-            <!-- Card: GrejsOpsparing -->
-            <a href="GrejsOpsparing/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-green-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-green-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-green-500/10 border border-green-500/20 text-green-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 17l6-6 4 4 8-8M15 7h6v6"></path>
-                            </svg>
+                    <article class="tool c-filer" data-id="konverter" data-cat="filer" data-added="2026-11-03" data-keywords="konverter tekst html billeder lyd pdf word kindle epub">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M8 7h12m0 0-4-4m4 4-4 4m0 6H4m0 0 4 4m-4-4 4-4" /></svg></span>
+                            <span class="tool-tag">I browseren</span>
                         </div>
-                        <span class="text-xs font-medium text-green-400 bg-green-500/10 px-2.5 py-1 rounded-full border border-green-500/20">Opsparing</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-green-400 transition-colors">GrejsOpsparing</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Hold styr på din opsparing, se hvad du tjener i renter, og hvornår du når dit mål. Alle data bliver i din browser.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-green-400 group-hover:translate-x-1 transition-transform">
-                    Åbn GrejsOpsparing <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="Konverter/">Konverter</a></h3>
+                        <p class="tool-desc">Lav tekst, HTML, billeder og lyd om til PDF, og PDF om til Word og Kindle. Ingen installation.</p>
+                        <span class="tool-cta">Åbn Konverter <span aria-hidden="true">→</span></span>
+                    </article>
 
-            <!-- Card: Grejs_Handball_Build -->
-            <a href="Grejs_Hanball_Build/index.html" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-sky-500/10 border border-sky-500/20 text-sky-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h18v14H3zM12 5v14M3 9.5a2.5 2.5 0 010 5M21 9.5a2.5 2.5 0 000 5"></path>
-                            </svg>
+                    <article class="tool c-filer" data-id="filedrop" data-cat="filer" data-added="2026-09-04" data-external data-keywords="fildeling send filer upload kode del">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M7 16a4 4 0 0 1-.88-7.903A5 5 0 0 1 15.9 6L16 6a5 5 0 0 1 1 9.9M15 13l-3-3m0 0-3 3m3-3v12" /></svg></span>
+                            <span class="tool-tag">Fildeling</span>
                         </div>
-                        <span class="text-xs font-medium text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/20">Håndbold</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Grejs_Handball_Build</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Tegn håndboldsystemer trin for trin, afspil dem som animation, og vis dem til holdet på storskærm.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-sky-400 group-hover:translate-x-1 transition-transform">
-                    Åbn Grejs_Handball_Build <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="https://drop.systematisk.dk/" target="_blank" rel="noopener noreferrer">FileDrop</a></h3>
+                        <p class="tool-desc">Send filer nemt via en 4-tegns kode. Filerne slettes automatisk efter 24 timer.</p>
+                        <span class="tool-cta">Send eller modtag fil <span aria-hidden="true">↗</span></span>
+                    </article>
 
-            <!-- Card: GrejsLEGOLibrary -->
-            <a href="https://satisbuild.github.io/GrejsLegoLibrary/frontend/index.html" target="_blank" rel="noopener noreferrer" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-yellow-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-yellow-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 11h18v8a1 1 0 01-1 1H4a1 1 0 01-1-1v-8zM6 11V8h4v3M14 11V8h4v3"></path>
-                            </svg>
+                    <article class="tool c-filer" data-id="apps" data-cat="filer" data-added="2026-10-13" data-keywords="download programmer windows apps installer">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4" /></svg></span>
+                            <span class="tool-tag">Download</span>
                         </div>
-                        <span class="text-xs font-medium text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-full border border-yellow-500/20 flex items-center gap-1">
-                            Ekstern ↗
-                        </span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-yellow-400 transition-colors">GrejsLEGOLibrary</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Dit personlige bibliotek over de LEGO-sæt, du ejer og drømmer om. Hold styr på hver eneste klods i samlingen.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-yellow-400 group-hover:translate-x-1 transition-transform">
-                    Gå til GrejsLEGOLibrary <span class="ml-1">↗</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="DelApps/">Grejs Apps</a></h3>
+                        <p class="tool-desc">Hent vores egne programmer til Windows og installer dem på din computer.</p>
+                        <span class="tool-cta">Se apps <span aria-hidden="true">→</span></span>
+                    </article>
 
-            <!-- Card: GrejsRadio -->
-            <a href="GrejsRadio/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-fuchsia-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-fuchsia-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6l10-3M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2zm10 9a3 3 0 100-6 3 3 0 000 6zM6.5 12h3M6.5 15h3"></path>
-                            </svg>
+                    <article class="tool c-okonomi" data-id="budget" data-cat="okonomi" data-added="2026-10-26" data-keywords="budget økonomi bank kontoudtog penge forbrug">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5M7 15l3-3 2 2 4-4" /></svg></span>
+                            <span class="tool-tag">Økonomi</span>
                         </div>
-                        <span class="text-xs font-medium text-fuchsia-400 bg-fuchsia-500/10 px-2.5 py-1 rounded-full border border-fuchsia-500/20">Radio</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-fuchsia-400 transition-colors">GrejsRadio</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Lyt til DR, NOVA, POP FM, The Voice og lokalradio. Styr radioen fra mobilens låseskærm og dine høretelefoner.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-fuchsia-400 group-hover:translate-x-1 transition-transform">
-                    Åbn GrejsRadio <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="Grejs_Budget/">Grejs Budget</a></h3>
+                        <p class="tool-desc">Importér bankudtog, få dem kategoriseret, læg budget og se hvor pengene bliver af. Alle data bliver i din browser.</p>
+                        <span class="tool-cta">Åbn Grejs Budget <span aria-hidden="true">→</span></span>
+                    </article>
 
-            <!-- Card: Grejs Dart -->
-            <a href="GrejsDart/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
-                                <circle cx="12" cy="12" r="5" stroke-width="2"></circle>
-                                <circle cx="12" cy="12" r="1" stroke-width="2"></circle>
-                            </svg>
+                    <article class="tool c-okonomi" data-id="opsparing" data-cat="okonomi" data-added="2026-11-20" data-keywords="opsparing renter mål penge spare">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6" /></svg></span>
+                            <span class="tool-tag">Opsparing</span>
                         </div>
-                        <span class="text-xs font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">Dart</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors">Grejs Dart</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Dartscorer til 501, Cricket og Around the Clock med spillerprofiler, checkout-forslag, statistik og kamphistorik. Lavet til iPhone.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:translate-x-1 transition-transform">
-                    Åbn Grejs Dart <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="GrejsOpsparing/">GrejsOpsparing</a></h3>
+                        <p class="tool-desc">Hold styr på din opsparing, se hvad du tjener i renter, og hvornår du når dit mål. Alle data bliver i din browser.</p>
+                        <span class="tool-cta">Åbn GrejsOpsparing <span aria-hidden="true">→</span></span>
+                    </article>
 
-            <!-- Card: Grejs Apps -->
-            <a href="DelApps/" class="group relative bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-orange-500/50 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-500/10 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="p-3 bg-orange-500/10 border border-orange-500/20 text-orange-400 rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                            </svg>
+                    <article class="tool c-fritid" data-id="radio" data-cat="fritid" data-added="2026-11-27" data-keywords="radio musik dr nova pop fm the voice lyt">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="m8 6 10-3M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Zm10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6.5 12h3M6.5 15h3" /></svg></span>
+                            <span class="tool-tag">Radio</span>
                         </div>
-                        <span class="text-xs font-medium text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-full border border-orange-500/20">Download</span>
-                    </div>
-                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-orange-400 transition-colors">Grejs Apps</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Hent vores egne programmer til Windows og installer dem på din computer.</p>
-                </div>
-                <div class="mt-6 flex items-center text-sm font-medium text-orange-400 group-hover:translate-x-1 transition-transform">
-                    Se apps <span class="ml-1">→</span>
-                </div>
-            </a>
+                        <h3 class="tool-title"><a class="tool-link" href="GrejsRadio/">GrejsRadio</a></h3>
+                        <p class="tool-desc">Lyt til DR, NOVA, POP FM, The Voice og lokalradio. Styr radioen fra mobilens låseskærm og dine høretelefoner.</p>
+                        <span class="tool-cta">Åbn GrejsRadio <span aria-hidden="true">→</span></span>
+                    </article>
 
-        </div>
+                    <article class="tool c-fritid" data-id="dart" data-cat="fritid" data-added="2026-12-25" data-keywords="dart 501 cricket around the clock score statistik">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg></span>
+                            <span class="tool-tag">Dart</span>
+                        </div>
+                        <h3 class="tool-title"><a class="tool-link" href="GrejsDart/">Grejs Dart</a></h3>
+                        <p class="tool-desc">Dartscorer til 501, Cricket og Around the Clock med spillerprofiler, checkout-forslag, statistik og kamphistorik. Lavet til iPhone.</p>
+                        <span class="tool-cta">Åbn Grejs Dart <span aria-hidden="true">→</span></span>
+                    </article>
+
+                    <article class="tool c-fritid" data-id="handball" data-cat="fritid" data-added="2026-11-05" data-keywords="håndbold handball taktik system træner animation">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 5v14M3 9.5a2.5 2.5 0 0 1 0 5M21 9.5a2.5 2.5 0 0 0 0 5" /></svg></span>
+                            <span class="tool-tag">Håndbold</span>
+                        </div>
+                        <h3 class="tool-title"><a class="tool-link" href="Grejs_Hanball_Build/index.html">Grejs_Handball_Build</a></h3>
+                        <p class="tool-desc">Tegn håndboldsystemer trin for trin, afspil dem som animation, og vis dem til holdet på storskærm.</p>
+                        <span class="tool-cta">Åbn Grejs_Handball_Build <span aria-hidden="true">→</span></span>
+                    </article>
+
+                    <article class="tool c-fritid" data-id="film" data-cat="fritid" data-added="2026-10-07" data-keywords="film marvel transformers star wars harry potter rækkefølge serier">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z" /></svg></span>
+                            <span class="tool-tag">Film</span>
+                        </div>
+                        <h3 class="tool-title"><a class="tool-link" href="filmguide/index.html">Grejs Film Guide</a></h3>
+                        <p class="tool-desc">Se Marvel, Transformers og andre filmserier i den rækkefølge, der giver mest mening.</p>
+                        <span class="tool-cta">Åbn filmguiden <span aria-hidden="true">→</span></span>
+                    </article>
+
+                    <article class="tool c-fritid" data-id="lego" data-cat="fritid" data-added="2026-11-16" data-external data-keywords="lego sæt samling klodser bibliotek">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 11h18v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8ZM6 11V8h4v3M14 11V8h4v3" /></svg></span>
+                            <span class="tool-tag">Ekstern</span>
+                        </div>
+                        <h3 class="tool-title"><a class="tool-link" href="https://satisbuild.github.io/GrejsLegoLibrary/frontend/index.html" target="_blank" rel="noopener noreferrer">GrejsLEGOLibrary</a></h3>
+                        <p class="tool-desc">Dit personlige bibliotek over de LEGO-sæt, du ejer og drømmer om. Hold styr på hver eneste klods i samlingen.</p>
+                        <span class="tool-cta">Gå til GrejsLEGOLibrary <span aria-hidden="true">↗</span></span>
+                    </article>
+
+                    <article class="tool c-spil" data-id="grejsalley" data-cat="spil" data-added="2026-10-07" data-keywords="spil games arkade pause skak brætspil grejsalley">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5Z" /></svg></span>
+                            <span class="tool-tag">Spil</span>
+                        </div>
+                        <h3 class="tool-title"><a class="tool-link" href="grejsalley/GREJSALLEY.html">GREJSALLEY</a></h3>
+                        <p class="tool-desc">Spil i skolen uden om blokeringer på netværket.</p>
+                        <span class="tool-cta">Start spil <span aria-hidden="true">→</span></span>
+                    </article>
+
+                    <article class="tool c-spil" data-id="monster" data-cat="spil" data-added="2026-08-28" data-keywords="monster energy clicker spil pause klik">
+                        <div class="tool-top">
+                            <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M19.428 15.428a2 2 0 0 0-1.022-.547l-2.387-.477a6 6 0 0 0-3.86.517l-.318.158a6 6 0 0 1-3.86.517L5.6 15.12a2 2 0 0 0-1.183.12l-1.2.514A2 2 0 0 0 2 17.597V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-1.403a2 2 0 0 0-1.172-1.832l-1.4-.537Z" /></svg></span>
+                            <span class="tool-tag">Mini-game</span>
+                        </div>
+                        <h3 class="tool-title"><a class="tool-link" href="Monster_Energy.html">Monster Energy Clicker</a></h3>
+                        <p class="tool-desc">Hvor mange energidrikke kan du klikke dig til i pausen?</p>
+                        <span class="tool-cta">Spil nu <span aria-hidden="true">→</span></span>
+                    </article>
+
+                </div>
+
+                <div class="empty" id="emptyState" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M8.5 11h5" /></svg>
+                    <p class="empty-title">Ingen værktøjer matcher</p>
+                    <p class="empty-text" id="emptyText">Prøv et andet søgeord eller vælg en anden kategori.</p>
+                    <button class="btn btn-ghost btn-sm" type="button" id="resetFilters">Nulstil filtre</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== Nyt på siden ===================== -->
+        <section class="section section-alt" id="nyt" aria-labelledby="newTitle">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">Senest tilføjet</p>
+                        <h2 class="section-title" id="newTitle">Nyt på AutomatikHelp</h2>
+                    </div>
+                </div>
+                <ol class="timeline" id="newList"></ol>
+            </div>
+        </section>
+
+        <!-- ===================== Om / værdier ===================== -->
+        <section class="section" aria-labelledby="aboutTitle">
+            <div class="container">
+                <div class="values">
+                    <div class="values-intro reveal">
+                        <p class="kicker">Hvorfor AutomatikHelp</p>
+                        <h2 class="section-title" id="aboutTitle">Lavet af automatikteknikere – til automatikteknikere.</h2>
+                    </div>
+                    <ul class="value-list">
+                        <li class="reveal">
+                            <span class="v-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" /></svg></span>
+                            <h3>Klar med det samme</h3>
+                            <p>Alt kører direkte i browseren. Ingen konto, ingen installation.</p>
+                        </li>
+                        <li class="reveal">
+                            <span class="v-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></span>
+                            <h3>Dine data bliver hos dig</h3>
+                            <p>Budget, opsparing og favoritter gemmes lokalt på din egen enhed.</p>
+                        </li>
+                        <li class="reveal">
+                            <span class="v-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" /><path d="M11 18h2" /></svg></span>
+                            <h3>Virker på alle skærme</h3>
+                            <p>Installér siden som app på mobilen, og brug de lokale værktøjer offline.</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-900/40 py-8 text-center mt-12">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col items-center gap-3">
-            <div class="w-12 h-1 bg-blue-500 rounded-full mb-1"></div>
-            <p class="text-slate-300 text-sm">
-                Udviklet af <strong class="text-white font-semibold">Automatikteknikerne</strong>
-            </p>
-            <div class="flex items-center gap-2 text-xs text-slate-500 tracking-wide uppercase">
-                <span>⚙️ Automation</span>
-                <span>•</span>
-                <span>Teknik</span>
-                <span>•</span>
-                <span>Innovation</span>
+    <!-- ===================== Footer ===================== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="brand" href="#top">
+                    <span class="brand-mark small" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bm-g)" /><path d="M8 11h5l3 5h8M8 21h4l3-5" stroke="#E6FBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24" cy="16" r="2.4" fill="#05080f" stroke="#E6FBFF" stroke-width="1.8" /></svg>
+                    </span>
+                    <span class="brand-text">Automatik<span>Hjælp</span></span>
+                </a>
+                <p>Udviklet af <strong>Automatikteknikerne</strong>.</p>
+                <p class="footer-tags mono">Automation · Teknik · Innovation</p>
             </div>
+            <nav class="footer-cols" aria-label="Sidefod">
+                <div>
+                    <h3>Automatik</h3>
+                    <a href="automatikhjælpemidler.html">Automatikhjælpemidler</a>
+                    <a href="Pressure%20Drop/">Tryktab i rør</a>
+                    <a href="https://sekvens.systematisk.dk/sekvens" target="_blank" rel="noopener noreferrer">Sekvens Studio ↗</a>
+                    <a href="https://automatik.systematisk.dk/" target="_blank" rel="noopener noreferrer">Automatik Noter ↗</a>
+                </div>
+                <div>
+                    <h3>Værktøjer</h3>
+                    <a href="PDF_Konverter/kombinere/">PDF Konverter</a>
+                    <a href="Konverter/">Konverter</a>
+                    <a href="https://drop.systematisk.dk/" target="_blank" rel="noopener noreferrer">FileDrop ↗</a>
+                    <a href="DelApps/">Grejs Apps</a>
+                </div>
+                <div>
+                    <h3>Fritid</h3>
+                    <a href="grejsalley/GREJSALLEY.html">GrejsAlley</a>
+                    <a href="GrejsRadio/">GrejsRadio</a>
+                    <a href="filmguide/index.html">Film Guide</a>
+                    <a href="GrejsDart/">Grejs Dart</a>
+                </div>
+            </nav>
+        </div>
+        <div class="container footer-bottom">
+            <span>© <span id="year">2026</span> AutomatikHelp.com</span>
+            <a href="#top" class="to-top">Til toppen ↑</a>
         </div>
     </footer>
 
+    <!-- ===================== Søgedialog (kommandopalet) ===================== -->
+    <div class="palette" id="palette" hidden>
+        <div class="palette-backdrop" data-close-search></div>
+        <div class="palette-box" role="dialog" aria-modal="true" aria-label="Søg på AutomatikHelp">
+            <div class="palette-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input type="text" id="paletteInput" placeholder="Søg efter værktøj, beregner eller emne…" autocomplete="off" spellcheck="false"
+                       role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list">
+                <button class="kbd kbd-btn" type="button" data-close-search aria-label="Luk søgning">Esc</button>
+            </div>
+            <ul class="palette-list" id="paletteList" role="listbox" aria-label="Søgeresultater"></ul>
+            <div class="palette-foot">
+                <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> naviger</span>
+                <span><kbd class="kbd">Enter</kbd> åbn</span>
+                <span><kbd class="kbd">Esc</kbd> luk</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/home.js" defer></script>
     <script>
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => {
@@ -446,6 +584,5 @@
             });
         }
     </script>
-
 </body>
 </html>

@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#130e1f" />
-<title>Grejs Alley</title>
-<meta name="description" content="A neon back-alley arcade cabinet with sixteen tiny games." />
+<meta name="theme-color" content="#07060c" />
+<title>GrejsAlley · Arkaden i browseren</title>
+<meta name="description" content="GrejsAlley – en samling af browserspil: arcade, puslespil, reaktionsspil, skak, kortspil og online brætspil. Alt kører direkte i browseren." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x2=%271%27 y2=%271%27%3E%3Cstop stop-color=%27%23ff5c8a%27/%3E%3Cstop offset=%27.55%27 stop-color=%27%23a78bfa%27/%3E%3Cstop offset=%271%27 stop-color=%27%235cc8ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%271%27 y=%271%27 width=%2730%27 height=%2730%27 rx=%279%27 fill=%27url(%23g)%27/%3E%3Crect x=%277%27 y=%2712%27 width=%2718%27 height=%2711%27 rx=%275.5%27 fill=%27%230b0912%27/%3E%3Cpath d=%27M11.5 15.2v4.6M9.2 17.5h4.6%27 stroke=%27%23fff%27 stroke-width=%271.8%27 stroke-linecap=%27round%27/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" />
+<script>document.documentElement.classList.add('js');</script>
 
 <style>
+  /* ---- farver, som spillene selv tegner med (læses af scriptet – må ikke omdøbes) ---- */
   :root{
     --bg:#130e1f;
     --bg-2:#1a1430;
@@ -28,501 +31,606 @@
     --r:14px;
   }
 
-  *{box-sizing:border-box}
-  html{color-scheme:dark}
+  /* ---- forsidens designsystem ---- */
+  :root{
+    --ui-bg:#07060c;
+    --ui-bg-2:#0c0a14;
+    --ui-surface:#110f1b;
+    --ui-surface-2:#171425;
+    --ui-surface-3:#1f1b31;
+    --ui-line:rgba(255,255,255,.075);
+    --ui-line-2:rgba(255,255,255,.14);
+    --ui-text:#f5f2fb;
+    --ui-text-2:#c4bdd6;
+    --ui-muted:#8f88a6;
+    --ui-accent:#a78bfa;
+    --ui-grad:linear-gradient(120deg,#ff5c8a 0%,#a78bfa 50%,#5cc8ff 100%);
+    --ui-radius:20px;
+    --ui-ease:cubic-bezier(.2,.8,.2,1);
+    --ui-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 24px 48px -28px rgba(0,0,0,.95);
+    --nav-h:64px;
+    --t-arcade:#ff5c7c;
+    --t-puzzle:#5cc8ff;
+    --t-reflex:#ffc24b;
+    --t-classic:#5ce6a0;
+    color-scheme:dark;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);-webkit-text-size-adjust:100%}
   body{
-    margin:0;
-    background:
-      radial-gradient(700px 900px at -6% 30%, rgba(255,77,170,.16) 0%, transparent 60%),
-      radial-gradient(700px 900px at 106% 45%, rgba(84,216,255,.14) 0%, transparent 60%),
-      radial-gradient(1200px 600px at 50% -8%, #2a1c47 0%, transparent 60%),
-      var(--bg);
-    color:var(--ink);
-    font-family:"Outfit", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    line-height:1.5;
-    min-height:100vh;
-    overflow-x:hidden;
+    margin:0;background:var(--ui-bg);color:var(--ui-text);
+    font-family:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
   }
-  body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    background:repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 1px, transparent 1px 3px);
-    mix-blend-mode:multiply;
-    z-index:9999;
+  a{color:inherit;text-decoration:none}
+  button,select,input{font:inherit;color:inherit}
+  h1,h2,h3,p{margin:0}
+  ul{margin:0;padding:0;list-style:none}
+  img{display:block}
+  [hidden]{display:none!important}
+  ::selection{background:rgba(167,139,250,.35);color:#fff}
+  :focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px;border-radius:10px}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .mono{font-family:"DM Mono",ui-monospace,monospace}
+
+  .container{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+  @media (min-width:768px){.container{padding:0 32px}}
+
+  .skip{position:fixed;top:10px;left:10px;z-index:300;padding:10px 16px;border-radius:12px;background:var(--ui-text);color:var(--ui-bg);font-weight:600;transform:translateY(-200%);transition:transform .2s}
+  .skip:focus{transform:none}
+
+  /* ---- baggrund ---- */
+  .bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .bg::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);
+    background-size:28px 28px;
+    -webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 0%,#000 20%,transparent 75%);
+    mask-image:radial-gradient(ellipse 70% 55% at 50% 0%,#000 20%,transparent 75%);
   }
-  @media (prefers-reduced-motion:reduce){
-    *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .glow{position:absolute;border-radius:50%;filter:blur(100px);opacity:.55}
+  .glow.a{width:620px;height:520px;top:-280px;left:-120px;background:#ff4d8d40}
+  .glow.b{width:680px;height:560px;top:-240px;right:-200px;background:#7c5cff4d}
+  .glow.c{width:520px;height:420px;top:340px;left:40%;background:#38bdf826}
+
+  /* ---- knapper ---- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    height:50px;padding:0 24px;border-radius:14px;border:1px solid transparent;cursor:pointer;
+    font-weight:600;font-size:15.5px;letter-spacing:.005em;white-space:nowrap;
+    transition:transform .2s var(--ui-ease),box-shadow .2s var(--ui-ease),background .2s,border-color .2s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--ui-text);color:#0b0912;box-shadow:0 10px 30px -12px rgba(255,255,255,.35)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 36px -12px rgba(255,255,255,.45)}
+  .btn-primary .ico{transition:transform .2s var(--ui-ease)}
+  .btn-primary:hover .ico{transform:translateX(3px)}
+  .btn-ghost{background:rgba(255,255,255,.04);border-color:var(--ui-line-2)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+  .btn-ghost .ico{transition:transform .5s var(--ui-ease)}
+  .btn-ghost:hover .ico.spin{transform:rotate(180deg)}
+  .kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;font:500 11px/1 "DM Mono",monospace;color:var(--ui-muted);border:1px solid var(--ui-line-2);border-bottom-width:2px;border-radius:6px}
+
+  /* ---- navigation ---- */
+  .nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(7,6,12,.55);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);
+    border-bottom:1px solid transparent;transition:border-color .3s,background .3s;
+  }
+  .nav.scrolled{border-bottom-color:var(--ui-line);background:rgba(7,6,12,.82)}
+  .nav-inner{height:var(--nav-h);display:flex;align-items:center;gap:28px}
+  .brand{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
+  .brand-mark{width:34px;height:34px;filter:drop-shadow(0 6px 16px rgba(167,139,250,.35))}
+  .brand-name{font-family:"Bungee",cursive;font-size:17px;letter-spacing:.02em;line-height:1}
+  .brand-name span{background:var(--ui-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{display:none;gap:2px}
+  .nav-links a{position:relative;padding:8px 14px;border-radius:10px;font-size:15px;font-weight:500;color:var(--ui-text-2);transition:color .2s,background .2s}
+  .nav-links a:hover{color:var(--ui-text);background:rgba(255,255,255,.05)}
+  .nav-links a.current{color:var(--ui-text)}
+  .nav-links a.current::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--ui-grad)}
+  .nav-links .home-link{color:var(--ui-muted)}
+  .nav-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .nav-search{
+    display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid var(--ui-line);color:var(--ui-muted);font-size:14.5px;
+    transition:border-color .2s,background .2s,color .2s;
+  }
+  .nav-search:hover{border-color:var(--ui-line-2);color:var(--ui-text-2)}
+  .nav-search .ns-text,.nav-search .kbd{display:none}
+  .icon-btn{
+    display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid var(--ui-line);color:var(--ui-text-2);
+    transition:border-color .2s,background .2s,color .2s;
+  }
+  .icon-btn:hover{border-color:var(--ui-line-2);color:var(--ui-text)}
+  .icon-btn[aria-pressed="false"]{color:var(--ui-muted)}
+  .menu-btn path{transition:transform .25s var(--ui-ease),opacity .2s;transform-origin:12px 12px}
+  .menu-btn[aria-expanded="true"] .l1{transform:translateY(5px) rotate(45deg)}
+  .menu-btn[aria-expanded="true"] .l2{opacity:0}
+  .menu-btn[aria-expanded="true"] .l3{transform:translateY(-5px) rotate(-45deg)}
+  .mobile-menu{border-top:1px solid var(--ui-line);background:rgba(7,6,12,.97);animation:drop .25s var(--ui-ease)}
+  .mobile-menu nav{display:grid;padding-top:6px;padding-bottom:14px}
+  .mobile-menu a{display:flex;align-items:center;justify-content:space-between;min-height:54px;font-size:18px;font-weight:500;border-bottom:1px solid var(--ui-line)}
+  .mobile-menu a:last-child{border-bottom:0}
+  .mobile-menu a span:last-child{color:var(--ui-muted)}
+  @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+  @media (min-width:640px){
+    .nav-search{min-width:230px;padding:0 8px 0 12px}
+    .nav-search .ns-text{display:inline;flex:1;text-align:left}
+    .nav-search .kbd{display:inline-grid}
+  }
+  @media (min-width:1000px){
+    .nav-links{display:flex}
+    .menu-btn{display:none}
+    .mobile-menu{display:none!important}
   }
 
-  /* ---- the back alley: brick wall, cables, neon signs ---- */
-  .alley{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-  .alley::before{
-    content:"";position:absolute;inset:0;opacity:.5;
-    background:
-      repeating-linear-gradient(0deg, rgba(0,0,0,.45) 0 2px, transparent 2px 34px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 2px, transparent 2px 72px),
-      linear-gradient(180deg, #1b1430, #0d0a18);
-    -webkit-mask-image:linear-gradient(90deg,#000 0,transparent 38%,transparent 62%,#000 100%);
-    mask-image:linear-gradient(90deg,#000 0,transparent 38%,transparent 62%,#000 100%);
+  /* ---- hero ---- */
+  .hero{padding:40px 0 24px}
+  .hero-inner{display:grid;gap:40px;align-items:center}
+  .hero-inner>*{min-width:0}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;
+    background:rgba(255,255,255,.05);border:1px solid var(--ui-line-2);font-size:13.5px;color:var(--ui-text-2);
   }
-  .alley svg{position:absolute;top:0;height:100%;width:34%;opacity:.55}
-  .alley svg.l{left:0}
-  .alley svg.r{right:0;transform:scaleX(-1)}
-  .neon{
-    position:absolute;
-    font-family:"Bungee",cursive;letter-spacing:.12em;
-    padding:10px 14px;border:2px solid currentColor;border-radius:10px;
-    box-shadow:0 0 14px currentColor, inset 0 0 14px currentColor;
-    text-shadow:0 0 6px currentColor, 0 0 18px currentColor;
-    animation:flicker 6s infinite;
+  .eyebrow b{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 7px;border-radius:999px;background:var(--ui-grad);color:#0b0912;font:600 12px/1 "DM Mono",monospace}
+  .hero h1{
+    margin-top:22px;font-size:clamp(2.6rem,9vw,4.4rem);line-height:1;font-weight:800;letter-spacing:-.04em;text-wrap:balance;
   }
-  .neon.n1{left:3%;top:22%;color:#ff4dab;writing-mode:vertical-rl;font-size:22px}
-  .neon.n2{right:3%;top:16%;color:var(--cyan);font-size:18px;animation-delay:-2.5s}
-  .neon.n3{right:5%;top:58%;color:var(--amber);font-size:15px;animation-delay:-4s;border-radius:50%;padding:18px 14px}
-  .neon.n4{left:4%;top:66%;color:var(--green);font-size:14px;animation-delay:-1s}
-  @keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:.85}20%,63%{opacity:.3}}
-  @media (max-width:1320px){ .neon{display:none} }
+  .grad{background:var(--ui-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-lead{margin-top:20px;max-width:50ch;font-size:clamp(1.02rem,2.6vw,1.2rem);color:var(--ui-text-2);line-height:1.6}
+  .hero-cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+  .hero-quick{margin-top:30px}
+  .hero-quick p{font:500 11.5px/1 "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-muted);margin-bottom:12px}
+  .quick-list{display:flex;flex-wrap:wrap;gap:8px}
+  .quick-list a{
+    display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 12px;border-radius:999px;
+    font-size:14px;font-weight:500;color:var(--ui-text-2);background:rgba(255,255,255,.03);border:1px solid var(--ui-line);
+    transition:color .2s,border-color .2s,background .2s,transform .2s var(--ui-ease);
+  }
+  .quick-list a i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .quick-list a:hover{color:var(--ui-text);border-color:var(--ui-line-2);background:rgba(255,255,255,.06);transform:translateY(-1px)}
+  @media (max-width:479px){ .hero-cta .btn{flex:1 1 100%} }
+  @media (min-width:1024px){
+    .hero{padding:72px 0 40px}
+    .hero-inner{grid-template-columns:1fr 1.05fr;gap:56px}
+  }
 
-  .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 64px}
+  /* ---- spotlight (fremhævede spil) ---- */
+  .spot{position:relative}
+  .spot-stage{
+    position:relative;aspect-ratio:16/11;border-radius:24px;overflow:hidden;isolation:isolate;
+    background:var(--ui-surface);border:1px solid var(--ui-line-2);
+    box-shadow:0 40px 100px -40px rgba(124,92,255,.45),0 30px 60px -30px rgba(0,0,0,.9);
+  }
+  .slide{position:absolute;inset:0;display:block;opacity:0;visibility:hidden;transition:opacity .6s var(--ui-ease),visibility 0s .6s}
+  .slide.on{opacity:1;visibility:visible;transition:opacity .6s var(--ui-ease)}
+  .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s linear}
+  .slide.on img{transform:scale(1)}
+  .slide img.contain{object-fit:contain;background:radial-gradient(circle at 50% 40%,#1d1830,#0b0912);padding:8% 12% 28%}
+  .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,6,12,.55) 60%,rgba(7,6,12,.95) 100%)}
+  .slide-body{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:24px}
+  .slide-tag{display:inline-flex;align-items:center;gap:8px;font:500 11.5px/1 "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .slide-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .slide h3{margin-top:10px;font-size:clamp(1.5rem,4vw,2.1rem);font-weight:700;letter-spacing:-.025em;line-height:1.1}
+  .slide p{margin-top:8px;max-width:52ch;font-size:14.5px;color:var(--ui-text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .slide-cta{margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:14px;font-weight:600;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .2s}
+  .slide:hover .slide-cta{background:rgba(255,255,255,.2)}
+  .spot-label{position:absolute;top:16px;left:16px;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(7,6,12,.6);border:1px solid var(--ui-line-2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:500 11.5px/1 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-text-2)}
+  .spot-label i{width:6px;height:6px;border-radius:50%;background:#ff5c8a;box-shadow:0 0 8px #ff5c8a}
+  .spot-thumbs{display:flex;gap:10px;margin-top:14px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .spot-thumbs::-webkit-scrollbar{display:none}
+  .spot-thumb{
+    position:relative;flex:0 0 auto;width:76px;aspect-ratio:16/11;border-radius:12px;overflow:hidden;cursor:pointer;padding:0;
+    border:1px solid var(--ui-line);background:var(--ui-surface);opacity:.55;transition:opacity .2s,border-color .2s,transform .2s var(--ui-ease);
+  }
+  .spot-thumb img{width:100%;height:100%;object-fit:cover}
+  .spot-thumb img.contain{object-fit:contain;padding:6px}
+  .spot-thumb:hover{opacity:.85}
+  .spot-thumb[aria-selected="true"]{opacity:1;border-color:rgba(255,255,255,.55)}
+  .spot-thumb .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--ui-grad)}
+  .spot-thumb[aria-selected="true"] .bar{animation:bar var(--dur,6s) linear forwards}
+  .spot.paused .spot-thumb .bar{animation-play-state:paused}
+  @keyframes bar{to{width:100%}}
+  @media (min-width:1024px){ .spot-thumb{width:88px} .slide-body{padding:28px} }
+  @media (max-width:599px){ .spot-stage{aspect-ratio:1/1;border-radius:20px} .slide p{display:none} .slide-body{padding:18px} .slide img.contain{padding:10% 10% 34%} }
 
-  /* ---- hanging marquee sign ---- */
-  header.marquee{
-    position:relative;
-    display:flex;justify-content:center;
-    padding:46px 0 0;
+  /* ---- statistiklinje ---- */
+  .stats{margin-top:8px}
+  .stats ul{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:linear-gradient(180deg,var(--ui-surface),var(--ui-bg-2));overflow:hidden}
+  .stats li{padding:18px 20px;border-right:1px solid var(--ui-line);border-bottom:1px solid var(--ui-line)}
+  .stats li:nth-child(2n){border-right:0}
+  .stats li:nth-last-child(-n+2){border-bottom:0}
+  .stats b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .stats span{font-size:13.5px;color:var(--ui-muted)}
+  @media (min-width:768px){
+    .stats ul{grid-template-columns:repeat(4,1fr)}
+    .stats li{border-bottom:0}
+    .stats li:nth-child(2n){border-right:1px solid var(--ui-line)}
+    .stats li:last-child{border-right:0}
   }
-  header.marquee::before,header.marquee::after{
-    content:"";position:absolute;top:0;width:4px;height:52px;
-    background:repeating-linear-gradient(180deg,#5a5470 0 6px,#2c283b 6px 9px);
-    border-radius:2px;
-  }
-  header.marquee::before{left:calc(50% - 150px)}
-  header.marquee::after{right:calc(50% - 150px)}
-  .signboard{
-    position:relative;
-    width:min(560px,100%);
-    text-align:center;
-    padding:20px 26px 16px;
-    border-radius:14px;
-    background:linear-gradient(180deg,#2a2440,#17122a);
-    border:3px solid #4a4466;
-    box-shadow:
-      0 0 0 2px #0b0814,
-      inset 0 0 0 2px rgba(255,255,255,.05),
-      inset 0 0 26px rgba(84,216,255,.12),
-      0 0 30px rgba(84,216,255,.22),
-      0 22px 40px -18px rgba(0,0,0,.9);
-  }
-  .signboard::before{
-    content:"";position:absolute;inset:6px;border-radius:9px;pointer-events:none;
-    border:1px solid rgba(84,216,255,.35);
-    box-shadow:0 0 10px rgba(84,216,255,.25), inset 0 0 10px rgba(84,216,255,.15);
-  }
-  .sign{
-    font-family:"Bungee", cursive;
-    font-size:clamp(34px, 7vw, 64px);
-    line-height:1;
-    letter-spacing:.5px;
-    margin:0;
-    color:#ffe1ef;
-    text-shadow:
-      0 0 2px #fff,
-      0 0 12px #ff4dab,
-      0 0 26px rgba(255,77,171,.6),
-      3px 4px 0 rgba(0,0,0,.4);
-  }
-  .sign .b{color:#dcf8ff;text-shadow:0 0 2px #fff,0 0 12px var(--cyan),0 0 26px rgba(84,216,255,.55),3px 4px 0 rgba(0,0,0,.4)}
-  .tag{
-    margin:10px auto 0;
-    max-width:48ch;
-    color:var(--muted);
-    font-size:13.5px;
-    line-height:1.45;
-  }
-  .counter{
-    display:inline-flex;align-items:center;gap:8px;
-    margin-top:12px;padding:5px 12px;
-    font:500 11px/1 "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);
-    background:#0d0a18;border:1px solid var(--line);border-radius:6px;
-  }
-  .counter b{color:var(--amber);font-weight:500;text-shadow:0 0 8px rgba(255,194,75,.5)}
-  .bulbs{display:inline-flex;gap:6px}
-  .bulbs i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);opacity:.5;animation:blink 1.4s infinite}
-  .bulbs i:nth-child(2){animation-delay:.2s;background:var(--coral);box-shadow:0 0 8px var(--coral)}
-  .bulbs i:nth-child(3){animation-delay:.4s;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-  @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
 
-  /* ---- the cabinet body that holds every game ---- */
-  .machine{
-    position:relative;
-    margin-top:22px;
-    padding:0 18px 22px;
-    border-radius:18px 18px 10px 10px;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px),
-      linear-gradient(180deg,#2a2638,#1a1726 40%,#141220);
-    border:2px solid #3f3a55;
-    box-shadow:
-      0 0 0 3px #0a0812,
-      inset 0 2px 0 rgba(255,255,255,.06),
-      inset 0 0 40px rgba(0,0,0,.5),
-      0 30px 60px -20px rgba(0,0,0,.9);
-  }
-  .machine::before,.machine::after{
-    /* bolts in the corners */
-    content:"";position:absolute;top:12px;width:8px;height:8px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%,#9a95b0,#3a3550);
-    box-shadow:0 1px 0 rgba(0,0,0,.6);
-  }
-  .machine::before{left:10px}
-  .machine::after{right:10px}
-  .ctrl{
-    display:grid;
-    grid-template-columns:auto 1fr auto;
-    align-items:center;gap:18px;
-    margin:0 -18px 20px;
-    padding:16px 30px 14px;
-    background:linear-gradient(180deg,#24202f,#18151f);
-    border-bottom:2px solid #0a0812;
-    border-radius:16px 16px 0 0;
-    box-shadow:inset 0 -1px 0 rgba(255,255,255,.04);
-  }
-  .knobs,.switches{display:flex;align-items:center;gap:10px}
-  .knob{
-    appearance:none;cursor:pointer;
-    width:34px;height:28px;border-radius:6px;
-    border:2px solid #0a0812;
-    background:linear-gradient(180deg,var(--kc) 0%,color-mix(in srgb,var(--kc) 55%,#000) 100%);
-    box-shadow:0 4px 0 color-mix(in srgb,var(--kc) 35%,#000), 0 0 14px color-mix(in srgb,var(--kc) 45%,transparent), inset 0 2px 0 rgba(255,255,255,.35);
-    transition:transform .08s ease, box-shadow .08s ease;
-  }
-  .knob:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--kc) 35%,#000), 0 0 18px var(--kc), inset 0 2px 0 rgba(255,255,255,.35)}
-  .knob.g{--kc:#3ee07a}
-  .knob.r{--kc:#ff3b55}
-  .knob.off{filter:saturate(.25) brightness(.6)}
-  .knob:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-  .vent{display:grid;gap:3px}
-  .vent i{display:block;width:22px;height:3px;border-radius:2px;background:#0b0914;box-shadow:0 1px 0 rgba(255,255,255,.05)}
-  .switches button{
-    appearance:none;cursor:pointer;padding:0;
-    width:16px;height:34px;border-radius:4px;
-    border:2px solid #0a0812;background:#0f0d18;position:relative;
-  }
-  .switches button::after{
-    content:"";position:absolute;left:1px;right:1px;top:2px;height:14px;border-radius:2px;
-    background:linear-gradient(180deg,#e8e6f0,#8c88a0);
-    transition:top .12s ease;
-  }
-  .switches button[aria-pressed="true"]::after{top:14px;background:linear-gradient(180deg,var(--amber),#9a6a10);box-shadow:0 0 8px var(--amber)}
-  .switches button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-  .ctrl-mid{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+  /* ---- sektioner ---- */
+  .section{padding:56px 0}
+  @media (min-width:1024px){.section{padding:80px 0}}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+  .kicker{font:500 12px/1 "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ui-accent);margin-bottom:12px}
+  .section-title{font-size:clamp(1.7rem,4.6vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+  .section-lead{margin-top:10px;color:var(--ui-muted);max-width:60ch}
+  .text-btn{background:none;border:0;cursor:pointer;color:var(--ui-muted);font-size:14px;padding:8px 4px;white-space:nowrap}
+  .text-btn:hover{color:var(--ui-text)}
 
-  .filters{
-    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
-    margin:0;
+  /* ---- dine spil (favoritter + senest spillet) ---- */
+  .yours{padding-bottom:0}
+  .shelf + .shelf{margin-top:24px}
+  .shelf-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ui-muted);margin-bottom:12px}
+  .shelf-label .ico{width:17px;height:17px}
+  .shelf-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px;scroll-snap-type:x proximity;scroll-padding-inline:20px}
+  .shelf-row::-webkit-scrollbar{display:none}
+  .mini{
+    flex:0 0 auto;width:220px;scroll-snap-align:start;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:16px;cursor:pointer;text-align:left;
+    background:var(--ui-surface);border:1px solid var(--ui-line);transition:border-color .2s,background .2s,transform .2s var(--ui-ease);
   }
+  .mini:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--ui-surface-2);transform:translateY(-2px)}
+  .mini .thumb{width:64px;flex-shrink:0;border-radius:10px}
+  .mini .mini-text{display:flex;flex-direction:column;min-width:0}
+  .mini .name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini .sub{font-size:12.5px;color:var(--ui-muted)}
+  @media (min-width:768px){ .shelf-row{margin:0 -32px;padding:2px 32px 6px;scroll-padding-inline:32px} }
+
+  /* ---- kategorier ---- */
+  .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (min-width:900px){.cats{grid-template-columns:repeat(4,1fr);gap:16px}}
+  .cat{
+    position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;
+    padding:20px;min-height:150px;border-radius:var(--ui-radius);border:1px solid var(--ui-line);
+    background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 16%,var(--ui-surface)) 0%,var(--ui-surface) 60%);
+    transition:transform .3s var(--ui-ease),border-color .3s,box-shadow .3s;
+  }
+  .cat::after{content:"";position:absolute;right:-30px;bottom:-30px;width:130px;height:130px;border-radius:50%;background:var(--accent);opacity:.12;filter:blur(30px);z-index:-1;transition:opacity .3s}
+  .cat:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 24px 50px -28px color-mix(in srgb,var(--accent) 70%,transparent)}
+  .cat:hover::after{opacity:.25}
+  .cat-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);margin-bottom:auto}
+  .cat-ico .ico{width:22px;height:22px}
+  .cat h3{margin-top:18px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .cat p{font-size:13.5px;color:var(--ui-muted)}
+  .cat .n{position:absolute;top:18px;right:18px;font:500 13px/1 "DM Mono",monospace;color:var(--ui-text-2)}
+
+  /* ---- værktøjslinje ---- */
+  .toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+  .filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 32px),transparent)}
+  .filters::-webkit-scrollbar{display:none}
   .chip{
-    font:500 12px/1 "DM Mono", ui-monospace, monospace;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    padding:8px 14px;
-    border-radius:999px;
-    border:1px solid #4a4466;
-    background:#0f0c1a;
-    color:var(--muted);
-    cursor:pointer;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
-    transition:transform .12s ease, border-color .12s ease, color .12s ease, background .12s ease, box-shadow .12s ease;
+    flex-shrink:0;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:999px;cursor:pointer;
+    font-size:14.5px;font-weight:500;color:var(--ui-text-2);background:rgba(255,255,255,.04);border:1px solid var(--ui-line);
+    transition:color .2s,background .2s,border-color .2s;
   }
-  .chip:hover{color:var(--ink);border-color:var(--muted)}
-  .chip[aria-pressed="true"]{background:var(--coral);border-color:#ff8aa0;color:#2a0713;box-shadow:0 0 14px rgba(255,77,109,.6), inset 0 1px 0 rgba(255,255,255,.35)}
-  .chip:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .chip:hover{color:var(--ui-text);border-color:var(--ui-line-2)}
+  .chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .chip .n{font:500 11.5px/1 "DM Mono",monospace;color:var(--ui-muted)}
+  .chip[aria-pressed="true"]{background:var(--ui-text);border-color:var(--ui-text);color:#0b0912}
+  .chip[aria-pressed="true"] .n{color:rgba(11,9,18,.55)}
+  .chip .ico{width:15px;height:15px}
+  .tb-right{display:flex;gap:10px}
+  .search{position:relative;flex:1;display:flex;align-items:center}
+  .search .ico{position:absolute;left:14px;width:18px;height:18px;color:var(--ui-muted);pointer-events:none}
+  .search input{width:100%;height:44px;padding:0 40px 0 42px;border-radius:13px;background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-text);font-size:15px;transition:border-color .2s,box-shadow .2s}
+  .search input::placeholder{color:var(--ui-muted)}
+  .search input:focus{outline:none;border-color:rgba(167,139,250,.55);box-shadow:0 0 0 4px rgba(167,139,250,.14)}
+  .search .kbd{position:absolute;right:10px;pointer-events:none}
+  .search input:focus ~ .kbd,.search input:not(:placeholder-shown) ~ .kbd{display:none}
+  .sort{position:relative}
+  .sort select{
+    appearance:none;-webkit-appearance:none;height:44px;padding:0 36px 0 14px;border-radius:13px;cursor:pointer;
+    background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-text-2);font-size:14.5px;
+  }
+  .sort .ico{position:absolute;right:12px;top:12px;width:18px;height:18px;color:var(--ui-muted);pointer-events:none}
+  .sort select:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+  @media (min-width:1024px){
+    .toolbar{flex-direction:row;align-items:center;justify-content:space-between}
+    .filters{flex-wrap:wrap;overflow:visible;margin:0;padding:0;-webkit-mask-image:none;mask-image:none}
+    .tb-right{flex-shrink:0}
+    .search{width:270px;flex:none}
+  }
+  .result-note{min-height:20px;font-size:13.5px;color:var(--ui-muted);margin-bottom:8px}
 
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
-    gap:14px;
+  /* ---- spilkort ---- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+  @media (min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:20px}}
+  .game{position:relative;--accent:var(--t-arcade)}
+  .game-link{
+    display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left;cursor:pointer;
+    background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius);overflow:hidden;
+    box-shadow:var(--ui-shadow);transition:transform .3s var(--ui-ease),border-color .3s,box-shadow .3s,background .3s;
   }
-  .card{
-    display:flex;flex-direction:column;
-    text-align:left;
-    padding:8px 8px 0;
-    background:linear-gradient(180deg,#262236,#1b1828);
-    border:1px solid #3a3550;
-    border-radius:10px;
-    overflow:hidden;
-    cursor:pointer;
-    color:inherit;
-    font:inherit;
-    box-shadow:0 0 0 2px #0a0812, inset 0 1px 0 rgba(255,255,255,.06);
-    transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+  .game-link:hover,.game-link:focus-visible{
+    transform:translateY(-5px);background:var(--ui-surface-2);
+    border-color:color-mix(in srgb,var(--accent) 40%,transparent);
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.95),0 20px 50px -30px color-mix(in srgb,var(--accent) 70%,transparent);
   }
-  .card:hover{transform:translateY(-4px);border-color:var(--accent, var(--coral));box-shadow:0 0 0 2px #0a0812, 0 16px 30px -14px rgba(0,0,0,.8), 0 0 18px -4px var(--accent, var(--coral))}
-  .card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-  .card .thumb{
-    aspect-ratio:16/10;
-    display:grid;place-items:center;
-    background:radial-gradient(120px 80px at 50% 30%, rgba(255,255,255,.06), transparent), #07050d;
-    border:3px solid #0a0812;
-    border-radius:6px;
-    overflow:hidden;
-    box-shadow:0 0 0 1px #3a3550, inset 0 0 18px rgba(0,0,0,.8);
+  .game-link:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+  .thumb{
+    position:relative;display:block;aspect-ratio:16/10;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent) 22%,#0d0b15) 0%,#0a0811 70%);
   }
-  .card .thumb::after{
-    /* glass glare + scanlines on each little screen */
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:
-      linear-gradient(160deg, rgba(255,255,255,.08) 0%, transparent 35%),
-      repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  .thumb canvas,.thumb img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .5s var(--ui-ease)}
+  .thumb img{object-fit:cover}
+  .thumb img.contain{object-fit:contain;padding:6%}
+  .game-link:hover .thumb canvas,.game-link:hover .thumb img{transform:scale(1.06)}
+  .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%);pointer-events:none}
+  .badges{position:absolute;top:10px;left:10px;z-index:1;display:flex;gap:6px}
+  .badge{font:600 10px/1 "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;padding:5px 7px;border-radius:7px;background:rgba(7,6,12,.7);border:1px solid var(--ui-line-2);color:var(--ui-text-2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .badge.new{background:var(--ui-grad);border-color:transparent;color:#0b0912}
+  .badge.hi{position:absolute;left:auto;top:auto;right:10px;bottom:10px;color:var(--amber)}
+  .meta{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;flex:1}
+  .meta .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lbl{display:inline-flex;align-items:center;gap:7px;font:500 10.5px/1 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .lbl::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .kind{font-size:11.5px;color:var(--ui-muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .kind .ico{width:13px;height:13px}
+  .name{margin-top:4px;font-weight:600;font-size:16.5px;letter-spacing:-.01em;line-height:1.25;padding-right:30px}
+  .desc{font-size:13.5px;line-height:1.5;color:var(--ui-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .fav{
+    position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer;
+    background:rgba(7,6,12,.6);border:1px solid var(--ui-line-2);color:var(--ui-text-2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    opacity:0;transform:scale(.9);transition:opacity .2s,transform .2s var(--ui-ease),color .2s;
   }
-  .card .thumb canvas{width:100%;height:100%;image-rendering:pixelated}
-  .card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .card .thumb img.contain{object-fit:contain;background:#0d0d10}
-  .card .meta{padding:11px 6px 14px;display:flex;flex-direction:column;gap:4px}
-  .card .name{font-weight:600;font-size:15.5px;letter-spacing:.2px}
-  .card .lbl{font:500 10px/1 "DM Mono", monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent, var(--coral));text-shadow:0 0 8px color-mix(in srgb,var(--accent, var(--coral)) 60%,transparent)}
-  .card .desc{color:var(--muted);font-size:12px;line-height:1.45}
+  .fav .ico{width:18px;height:18px}
+  .game:hover .fav,.fav:focus-visible,.fav[aria-pressed="true"]{opacity:1;transform:none}
+  .fav[aria-pressed="true"]{color:#ffd166}
+  .fav[aria-pressed="true"] .ico{fill:currentColor}
+  .fav.pop{animation:pop .35s var(--ui-ease)}
+  @keyframes pop{50%{transform:scale(1.25)}}
+  @media (hover:none){ .fav{opacity:1;transform:none} .game-link:hover{transform:none} }
+  @media (max-width:699px){
+    .meta{padding:11px 12px 13px}
+    .name{font-size:15px;padding-right:0}
+    .desc{-webkit-line-clamp:2;font-size:12.5px}
+    .kind{display:none}
+    .fav{width:34px;height:34px;top:8px;right:8px}
+    .badges{top:8px;left:8px}
+  }
+  .empty{grid-column:1/-1;display:grid;justify-items:center;gap:8px;text-align:center;padding:56px 20px;border-radius:var(--ui-radius);border:1px dashed var(--ui-line-2);color:var(--ui-muted)}
+  .empty strong{color:var(--ui-text);font-size:17px}
 
-  footer.legal{margin-top:30px;text-align:center;color:var(--muted);font-size:12px}
+  /* ---- footer ---- */
+  footer.legal{margin-top:24px;border-top:1px solid var(--ui-line);background:var(--ui-bg-2);padding:36px 0 calc(28px + env(safe-area-inset-bottom))}
+  .foot{display:flex;flex-direction:column;gap:18px}
+  .foot p{color:var(--ui-muted);font-size:14px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--ui-text-2)}
+  .foot-links a:hover{color:var(--ui-text)}
+  @media (min-width:768px){.foot{flex-direction:row;align-items:center;justify-content:space-between}}
 
-  @media (max-width:720px){
-    .ctrl{grid-template-columns:1fr auto;padding:14px 16px 12px;gap:12px}
-    .ctrl-mid{grid-column:1/-1;grid-row:2}
-    .machine{padding:0 10px 14px}
-    .ctrl{margin:0 -10px 14px}
-    header.marquee::before{left:18%}
-    header.marquee::after{right:18%}
-  }
+  /* ---- indlæsning ---- */
+  .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ui-ease),transform .7s var(--ui-ease)}
+  .js .reveal.in{opacity:1;transform:none}
+  .hero-copy .reveal:nth-child(2){transition-delay:.06s}
+  .hero-copy .reveal:nth-child(3){transition-delay:.12s}
+  .hero-copy .reveal:nth-child(4){transition-delay:.18s}
+  .hero-copy .reveal:nth-child(5){transition-delay:.24s}
+  .spot.reveal{transition-delay:.15s}
+  .game.enter{animation:cardIn .5s var(--ui-ease) both;animation-delay:calc(var(--i,0)*28ms)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px)}}
 
-  /* ---- cabinet ---- */
-  .cabinet{
-    position:fixed;inset:0;z-index:200;
-    display:none;
-    place-items:center;
-    padding:20px;
-    background:rgba(9,6,15,.9);
-    backdrop-filter:blur(6px);
-  }
-  .cabinet.open{display:grid}
-  .console{
-    width:min(560px, 100%);
-    max-height:calc(100vh - 40px);
-    display:flex;flex-direction:column;
-    background:linear-gradient(180deg, var(--panel-2), var(--panel));
-    border:1px solid var(--line);
-    border-radius:18px;
-    box-shadow:var(--shadow);
-    overflow:hidden;
-  }
-  .console .bar{
-    display:flex;align-items:center;gap:12px;
-    padding:12px 14px;
-    border-bottom:1px solid var(--line);
-    background:var(--bg-2);
-  }
-  .console .bar h2{
-    margin:0;flex:1;
-    font-family:"Bungee", cursive;
-    font-size:16px;letter-spacing:.5px;
-    color:var(--cyan);
-    text-shadow:0 0 12px rgba(84,216,255,.35);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .pill{
-    font:500 11px/1 "DM Mono", monospace;
-    letter-spacing:.05em;
-    padding:6px 9px;border-radius:999px;
-    border:1px solid var(--line);
-    color:var(--muted);
-    white-space:nowrap;
-  }
-  .pill b{color:var(--amber);font-weight:500}
-  .xclose{
-    appearance:none;border:1px solid var(--line);background:var(--panel);
-    color:var(--ink);width:32px;height:32px;border-radius:9px;cursor:pointer;
-    font-size:16px;line-height:1;
-  }
-  .xclose:hover{border-color:var(--coral);color:var(--coral)}
-  .xclose:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-
-  .stage-shell{
-    padding:16px;
-    display:flex;flex-direction:column;align-items:center;gap:12px;
-    overflow:auto;
-  }
-  .hud{
-    width:100%;
-    display:flex;justify-content:space-between;gap:10px;align-items:baseline;
-    font:500 13px/1.3 "DM Mono", monospace;
-  }
-  .hud .sc{color:var(--green);font-size:15px;font-variant-numeric:tabular-nums}
-  .hud .st{color:var(--muted);text-align:right;flex:1}
-  canvas.play{
-    display:block;
-    background:#0c0917;
-    border:1px solid var(--line);
-    border-radius:10px;
-    max-width:100%;
-    height:auto;
-    touch-action:none;
-  }
-  .stage{position:relative;display:inline-flex;max-width:100%}
-  .veil{
-    position:absolute;inset:0;display:none;place-items:center;
-    border-radius:10px;background:rgba(9,6,15,.74);
-    font-family:"Bungee",cursive;font-size:22px;letter-spacing:2px;
-    color:var(--amber);text-shadow:0 0 18px rgba(255,194,75,.45);
-  }
-  .veil.on{display:grid}
-
-  .controls{
-    width:100%;
-    display:flex;align-items:center;justify-content:space-between;gap:14px;
-    padding-top:2px;
-  }
-  .dpad{
-    display:grid;
-    grid-template-columns:repeat(3,42px);
-    grid-template-rows:repeat(3,42px);
-    gap:6px;
-  }
-  .dpad button{
-    appearance:none;border:1px solid var(--line);
-    background:var(--panel-2);color:var(--ink);
-    border-radius:10px;font-size:16px;cursor:pointer;
-    display:grid;place-items:center;
-    user-select:none;-webkit-user-select:none;touch-action:none;
-  }
-  .dpad button:active{background:var(--coral);border-color:var(--coral);color:#2a0713}
-  .dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
-  .dpad .a{grid-area:2/2;background:var(--panel);font:600 12px/1 "DM Mono",monospace}
-  .dpad .a:active{background:var(--amber);color:#2a1a00}
-  .restart{
-    appearance:none;cursor:pointer;
-    font:600 12px/1 "DM Mono", monospace;letter-spacing:.08em;text-transform:uppercase;
-    padding:12px 16px;border-radius:10px;
-    border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
-  }
-  .restart:hover{border-color:var(--green);color:var(--green)}
-  .restart:focus-visible,.dpad button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-  .hint{color:var(--muted);font:400 11.5px/1.45 "Outfit",sans-serif;max-width:20ch;text-align:right}
-
-  /* ---- search ---- */
-  .search{display:flex;justify-content:center;width:100%}
-  .search input{
-    width:min(300px,100%);
-    font:400 13px/1 "DM Mono",monospace;
-    padding:9px 14px;border-radius:6px;
-    border:2px solid #0a0812;background:#0b1a14;color:#8dffc0;
-    box-shadow:0 0 0 1px #3a3550, inset 0 0 12px rgba(0,0,0,.8);
-  }
-  .search input::placeholder{color:rgba(141,255,192,.45)}
-  .search input:focus{outline:none;box-shadow:0 0 0 1px var(--green), 0 0 12px rgba(92,230,160,.35), inset 0 0 12px rgba(0,0,0,.8)}
-  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:46px 0}
-
-  /* ---- card badges ---- */
-  .card .thumb{position:relative}
-  .card .hi{
-    position:absolute;top:8px;right:8px;
-    font:500 10px/1 "DM Mono",monospace;letter-spacing:.1em;
-    padding:5px 7px;border-radius:999px;
-    background:rgba(9,6,15,.72);border:1px solid var(--line);color:var(--amber);
-  }
-  .card .new{
-    position:absolute;top:7px;left:7px;z-index:1;
-    font:600 9px/1 "DM Mono",monospace;letter-spacing:.16em;
-    padding:4px 6px;border-radius:4px;
-    background:rgba(60,6,18,.85);border:1px solid var(--coral);color:#ff8aa0;
-    box-shadow:0 0 8px rgba(255,77,109,.55);text-shadow:0 0 6px rgba(255,77,109,.8);
-  }
-  .card .hi{z-index:1}
-
-  /* ---- cabinet chrome ---- */
-  .iconbtn{
-    appearance:none;border:1px solid var(--line);background:var(--panel);
-    color:var(--muted);width:32px;height:32px;border-radius:9px;cursor:pointer;
-    font-size:13px;line-height:1;display:grid;place-items:center;
-    transition:color .12s ease,border-color .12s ease;
-  }
-  .iconbtn:hover{color:var(--ink);border-color:var(--muted)}
-  .iconbtn.on{color:var(--amber);border-color:var(--amber)}
-  .iconbtn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-  .cabinet.open{display:grid;animation:fadein .16s ease}
+  /* ---- spilkabinettet (dialog) ---- */
+  .cabinet{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:rgba(5,4,9,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .cabinet.open{display:grid;animation:fadein .2s ease}
   @keyframes fadein{from{opacity:0}to{opacity:1}}
-  .console{animation:rise .22s cubic-bezier(.2,.85,.3,1)}
+  .console{
+    width:min(580px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(180deg,var(--ui-surface-2),var(--ui-surface));border:1px solid var(--ui-line-2);border-radius:24px;
+    box-shadow:0 40px 100px -20px rgba(0,0,0,.95);animation:rise .28s var(--ui-ease);
+  }
   @keyframes rise{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-
+  .console .bar{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 18px;border-bottom:1px solid var(--ui-line)}
+  .console .bar h2{margin:0;flex:1;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{font:500 11px/1 "DM Mono",monospace;letter-spacing:.06em;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--ui-line);color:var(--ui-muted);white-space:nowrap}
+  .pill b{color:var(--amber);font-weight:500}
+  .iconbtn,.xclose{appearance:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--ui-line);color:var(--ui-text-2);font-size:13px;line-height:1;transition:color .15s,border-color .15s}
+  .iconbtn:hover,.xclose:hover{color:var(--ui-text);border-color:var(--ui-line-2)}
+  .iconbtn.on{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
+  .xclose{font-size:16px}
+  .xclose:hover{color:var(--coral)}
+  .stage-shell{padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto}
+  .hud{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:baseline;font:500 13px/1.3 "DM Mono",monospace}
+  .hud .sc{color:var(--green);font-size:15px;font-variant-numeric:tabular-nums}
+  .hud .st{color:var(--ui-muted);text-align:right;flex:1}
+  canvas.play{display:block;background:#0c0917;border:1px solid var(--ui-line-2);border-radius:14px;max-width:100%;height:auto;touch-action:none}
+  .stage{position:relative;display:inline-flex;max-width:100%}
+  .veil{position:absolute;inset:0;display:none;place-items:center;border-radius:14px;background:rgba(7,6,12,.74);font-family:"Bungee",cursive;font-size:22px;letter-spacing:2px;color:var(--amber)}
+  .veil.on{display:grid}
+  .controls{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:2px}
+  .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:6px}
+  .dpad button{appearance:none;border:1px solid var(--ui-line-2);background:var(--ui-surface-3);color:var(--ui-text);border-radius:12px;font-size:16px;cursor:pointer;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
+  .dpad button:active{background:var(--ui-accent);border-color:var(--ui-accent);color:#0b0912}
+  .dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+  .dpad .a{grid-area:2/2;background:var(--ui-surface-2);font:600 12px/1 "DM Mono",monospace}
+  .restart{appearance:none;cursor:pointer;font:600 13px/1 "Outfit",sans-serif;padding:13px 18px;border-radius:12px;border:1px solid var(--ui-line-2);background:var(--ui-surface-3);color:var(--ui-text)}
+  .restart:hover{border-color:var(--green);color:var(--green)}
+  .hint{margin:0;color:var(--ui-muted);font-size:12px;line-height:1.45;max-width:22ch;text-align:right}
   @media (max-width:560px){
-    .wrap{padding:20px 14px 48px}
+    .cabinet{padding:10px}
     .stage-shell{padding:12px}
     .controls{flex-wrap:wrap;justify-content:center;gap:12px}
     .hint{display:none}
     .dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}
-    .console .bar{padding:10px}
+    .console .bar{padding:10px;gap:6px}
+    .pill{padding:6px 8px}
   }
-  @media (hover:none){ .card:hover{transform:none} }
-  .backlink{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font:500 13px/1 "DM Mono", ui-monospace, monospace;letter-spacing:.06em;text-transform:uppercase;transition:border-color .15s,color .15s}
-  .backlink:hover{border-color:var(--cyan);color:var(--cyan)}
-  .backlink:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    .js .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
+<a class="skip" href="#spil">Gå til spillene</a>
+<div class="bg" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div><div class="glow c"></div></div>
 
-<div class="alley" aria-hidden="true">
-  <svg class="l" viewBox="0 0 400 1000" preserveAspectRatio="none" fill="none" stroke="#06040b" stroke-width="5" stroke-linecap="round">
-    <path d="M0 80 C120 160 220 120 400 260"/>
-    <path d="M0 140 C90 260 260 240 400 380"/>
-    <path d="M60 0 C40 220 160 420 120 1000"/>
-    <path d="M0 520 C140 470 300 560 400 520"/>
-    <path d="M0 700 C160 640 220 760 400 690" stroke-width="7"/>
-    <path d="M240 0 C260 140 200 300 400 420" stroke-width="3"/>
-  </svg>
-  <svg class="r" viewBox="0 0 400 1000" preserveAspectRatio="none" fill="none" stroke="#06040b" stroke-width="5" stroke-linecap="round">
-    <path d="M0 60 C140 140 260 100 400 220"/>
-    <path d="M90 0 C60 260 180 480 150 1000"/>
-    <path d="M0 360 C120 420 280 330 400 430" stroke-width="7"/>
-    <path d="M0 610 C150 560 240 700 400 640"/>
-    <path d="M300 0 C280 200 360 360 330 1000" stroke-width="3"/>
-  </svg>
-  <span class="neon n1">ARCADE</span>
-  <span class="neon n2">OPEN 24/7</span>
-  <span class="neon n3">1UP</span>
-  <span class="neon n4">INSERT COIN</span>
-</div>
-
-<div class="wrap">
-  <a class="backlink" href="../index.html">← Tilbage</a>
-  <header class="marquee">
-    <div class="signboard">
-      <h1 class="sign">GREJS <span class="b">ALLEY</span></h1>
-      <p class="tag">A cramped neon arcade at the end of the block. A back room full of coin-op miniatures, one dusty cabinet. Keyboard, mouse, or the on-screen stick.</p>
-      <div class="counter"><span class="bulbs" aria-hidden="true"><i></i><i></i><i></i></span><span><b id="gameCount">0</b> games</span></div>
+<!-- ============ Navigation ============ -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="GrejsAlley – til toppen">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="gm" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#ff5c8a"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient></defs>
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#gm)"/>
+        <rect x="7" y="12" width="18" height="11" rx="5.5" fill="#0b0912"/>
+        <path d="M11.5 15.2v4.6M9.2 17.5h4.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="19.6" cy="16.4" r="1.3" fill="#ff8fb0"/><circle cx="22" cy="18.8" r="1.3" fill="#8fdcff"/>
+        <path d="M16 12V8.5" stroke="#0b0912" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">GREJS<span>ALLEY</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Hovedmenu">
+      <a href="#spil">Spil</a>
+      <a href="#kategorier">Kategorier</a>
+      <a href="Bretspil/index.html">Brætspil</a>
+      <a class="home-link" href="../index.html">← AutomatikHelp</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-search" type="button" data-focus-search aria-label="Søg efter spil">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="ns-text">Søg efter spil…</span><kbd class="kbd">/</kbd>
+      </button>
+      <button class="icon-btn" type="button" id="knobSound" aria-pressed="true" aria-label="Lyd til/fra" title="Lyd">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 6 6m0-6-6 6" style="display:none"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Åbn menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
+      </button>
     </div>
-  </header>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <nav class="container" aria-label="Mobilmenu">
+      <a href="#spil"><span>Alle spil</span><span>→</span></a>
+      <a href="#kategorier"><span>Kategorier</span><span>→</span></a>
+      <a href="Bretspil/index.html"><span>Brætspil med vennerne</span><span>→</span></a>
+      <a href="GrejsChess/index.html"><span>GrejsChess</span><span>→</span></a>
+      <a href="../index.html"><span>Tilbage til AutomatikHelp</span><span>←</span></a>
+    </nav>
+  </div>
+</header>
 
-  <section class="machine">
-    <div class="ctrl">
-      <div class="knobs">
-        <button class="knob g" id="knobRandom" aria-label="Random game" title="Random game"></button>
-        <button class="knob r" id="knobSound" aria-label="Toggle sound" title="Sound"></button>
-        <span class="vent" aria-hidden="true"><i></i><i></i><i></i></span>
-      </div>
-      <div class="ctrl-mid">
-        <nav class="filters" id="filters" aria-label="Filter games by cabinet row"></nav>
-        <div class="search">
-          <input id="q" type="search" placeholder="Search the cabinet…" aria-label="Search games" autocomplete="off" spellcheck="false" />
+<main id="top">
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><b id="gameCount">0</b>spil · alt kører i din browser</p>
+        <h1 class="reveal">Velkommen til <span class="grad">GrejsAlley.</span></h1>
+        <p class="hero-lead reveal">Arkaden for enden af gaden. Hurtige pausespil, store eventyr, skak, kortspil og online brætspil med vennerne – ingen installation, og dine highscores gemmes på enheden.</p>
+        <div class="hero-cta reveal">
+          <a class="btn btn-primary" href="#spil">Udforsk spillene <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <button class="btn btn-ghost" type="button" id="knobRandom">
+            <svg class="ico spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Tilfældigt spil
+          </button>
+        </div>
+        <div class="hero-quick reveal">
+          <p>Genveje</p>
+          <div class="quick-list">
+            <a href="Bretspil/index.html" style="--c:var(--t-classic)"><i></i>Brætspil</a>
+            <a href="GrejsChess/index.html" style="--c:var(--t-classic)"><i></i>GrejsChess</a>
+            <a href="grejs-forge.html" style="--c:var(--t-arcade)"><i></i>Grejs Forge</a>
+            <a href="SuperGrejs/index.html" style="--c:var(--t-arcade)"><i></i>Super Grejs</a>
+            <a href="../index.html" style="--c:#a78bfa"><i></i>Automatikteknikker</a>
+          </div>
         </div>
       </div>
-      <div class="switches" aria-hidden="true"><button tabindex="-1"></button><button tabindex="-1"></button><button tabindex="-1"></button><button tabindex="-1"></button></div>
+      <div class="spot reveal" id="spotlight" aria-roledescription="karrusel" aria-label="Fremhævede spil">
+        <div class="spot-stage" id="spotStage">
+          <span class="spot-label"><i></i>Fremhævet</span>
+        </div>
+        <div class="spot-thumbs" id="spotThumbs" role="tablist" aria-label="Vælg fremhævet spil"></div>
+      </div>
     </div>
-    <main class="grid" id="grid"></main>
   </section>
 
-  <footer class="legal">Grejs Alley · all games run locally in your browser · high scores saved to this device</footer>
-</div>
+  <!-- ============ Tal ============ -->
+  <section class="stats container reveal" aria-label="GrejsAlley i tal">
+    <ul>
+      <li><b id="statGames">0</b><span>Spil i alt</span></li>
+      <li><b id="statHere">0</b><span>Spilles direkte her</span></li>
+      <li><b id="statNew">0</b><span>Nye spil</span></li>
+      <li><b id="statPlayed">0</b><span>Spil du har prøvet</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ Dine spil ============ -->
+  <section class="section yours" id="dine" aria-labelledby="yoursTitle" hidden>
+    <div class="container">
+      <div class="section-head">
+        <div><p class="kicker">Dine spil</p><h2 class="section-title" id="yoursTitle">Fortsæt med at spille</h2></div>
+        <button class="text-btn" type="button" id="clearRecent">Ryd historik</button>
+      </div>
+      <div class="shelf" id="favShelf" hidden>
+        <h3 class="shelf-label"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>Favoritter</h3>
+        <div class="shelf-row" id="favRow"></div>
+      </div>
+      <div class="shelf" id="recentShelf" hidden>
+        <h3 class="shelf-label"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Senest spillet</h3>
+        <div class="shelf-row" id="recentRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Kategorier ============ -->
+  <section class="section" id="kategorier" aria-labelledby="catTitle">
+    <div class="container">
+      <div class="section-head"><div><p class="kicker">Kategorier</p><h2 class="section-title" id="catTitle">Find dit næste spil</h2></div></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <!-- ============ Alle spil ============ -->
+  <section class="section" id="spil" aria-labelledby="gamesTitle" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="kicker">Biblioteket</p><h2 class="section-title" id="gamesTitle">Alle spil</h2>
+        <p class="section-lead">Spil med <b>Spil her</b> åbner direkte på siden. De andre åbner på deres egen side. Tryk på stjernen for at gemme en favorit.</p></div>
+      </div>
+      <div class="toolbar">
+        <nav class="filters" id="filters" aria-label="Filtrér spil efter kategori"></nav>
+        <div class="tb-right">
+          <label class="search">
+            <span class="sr-only">Søg efter spil</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Søg efter spil…" autocomplete="off" spellcheck="false" />
+            <kbd class="kbd">/</kbd>
+          </label>
+          <label class="sort">
+            <span class="sr-only">Sortér</span>
+            <select id="sort">
+              <option value="std">Anbefalet</option>
+              <option value="name">Navn A–Å</option>
+              <option value="hi">Highscore</option>
+            </select>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </label>
+        </div>
+      </div>
+      <p class="result-note" id="resultNote" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="legal">
+  <div class="container foot">
+    <p>GrejsAlley · alle spil kører i din browser · highscores gemmes på denne enhed</p>
+    <nav class="foot-links" aria-label="Sidefod">
+      <a href="../index.html">← AutomatikHelp</a>
+      <a href="Bretspil/index.html">Brætspil</a>
+      <a href="GrejsChess/index.html">GrejsChess</a>
+      <a href="#top">Til toppen ↑</a>
+    </nav>
+  </div>
+</footer>
 
 <div class="cabinet" id="cabinet" role="dialog" aria-modal="true" aria-labelledby="cabName">
   <div class="console">
@@ -530,25 +638,25 @@
       <h2 id="cabName">Game</h2>
       <span class="pill">SCORE <b id="cabScore">0</b></span>
       <span class="pill">HI <b id="cabHi">0</b></span>
-      <button class="iconbtn" id="cabSound" aria-label="Toggle sound" title="Sound">♪</button>
-      <button class="iconbtn" id="cabPause" aria-label="Pause or resume" title="Pause (P)">❚❚</button>
-      <button class="xclose" id="cabClose" aria-label="Leave cabinet">✕</button>
+      <button class="iconbtn" id="cabSound" aria-label="Lyd til/fra" title="Lyd">♪</button>
+      <button class="iconbtn" id="cabPause" aria-label="Pause eller fortsæt" title="Pause (P)">❚❚</button>
+      <button class="xclose" id="cabClose" aria-label="Luk spillet">✕</button>
     </div>
     <div class="stage-shell">
       <div class="hud"><span class="sc" id="hudScore">Score 0</span><span class="st" id="hudStatus">Ready</span></div>
       <div class="stage">
         <canvas class="play" id="play" width="480" height="480"></canvas>
-        <div class="veil" id="veil">PAUSED</div>
+        <div class="veil" id="veil">PAUSE</div>
       </div>
       <div class="controls">
         <div class="dpad" aria-hidden="false">
-          <button class="u" data-k="ArrowUp" aria-label="Up">▲</button>
-          <button class="l" data-k="ArrowLeft" aria-label="Left">◀</button>
-          <button class="a" data-k=" " aria-label="Action">A</button>
-          <button class="r" data-k="ArrowRight" aria-label="Right">▶</button>
-          <button class="d" data-k="ArrowDown" aria-label="Down">▼</button>
+          <button class="u" data-k="ArrowUp" aria-label="Op">▲</button>
+          <button class="l" data-k="ArrowLeft" aria-label="Venstre">◀</button>
+          <button class="a" data-k=" " aria-label="Handling">A</button>
+          <button class="r" data-k="ArrowRight" aria-label="Højre">▶</button>
+          <button class="d" data-k="ArrowDown" aria-label="Ned">▼</button>
         </div>
-        <button class="restart" id="cabRestart">Restart</button>
+        <button class="restart" id="cabRestart">Start forfra</button>
         <p class="hint" id="cabHint"></p>
       </div>
     </div>
@@ -1932,85 +2040,303 @@
     }});
 
   /* ============================ SHELL ============================ */
+  /* Forsiden: spotlight, kategorier, filtre, søgning, sortering,
+     favoritter og senest spillet. Selve spillene ligger ovenfor. */
   const grid = $("#grid"), filters = $("#filters");
   const cabinet = $("#cabinet"), cabName = $("#cabName"), cabScore = $("#cabScore"), cabHi = $("#cabHi");
   const hudScore = $("#hudScore"), hudStatus = $("#hudStatus"), cabHint = $("#cabHint");
   const play = $("#play"), pctx = play.getContext("2d");
   const cabClose = $("#cabClose"), cabRestart = $("#cabRestart");
   const cabSound = $("#cabSound"), cabPause = $("#cabPause"), veil = $("#veil"), qInput = $("#q");
+  const sortSel = $("#sort"), resultNote = $("#resultNote");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const store = {
+    get(k, f){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; }catch(e){ return f; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  const hiOf = id => { try{ return +localStorage.getItem("pa_"+id) || 0; }catch(e){ return 0; } };
 
   const ROWS = [
-    {key:"all", label:"All"},
-    {key:"arcade", label:"Arcade"},
-    {key:"puzzle", label:"Puzzle"},
-    {key:"reflex", label:"Reflex"},
-    {key:"classic", label:"Classics"}
+    {key:"arcade",  label:"Arcade",     desc:"Action, platform og eventyr", ico:'<path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13.5" r="1"/><rect x="2" y="6" width="20" height="12" rx="6"/>'},
+    {key:"puzzle",  label:"Puslespil",  desc:"Klodser, logik og fabrikker", ico:'<path d="M14 4h-4v3a2 2 0 1 1-4 0V4H4v6h3a2 2 0 1 1 0 4H4v6h6v-3a2 2 0 1 1 4 0v3h6v-6h-3a2 2 0 1 1 0-4h3V4h-6Z"/>'},
+    {key:"reflex",  label:"Reaktion",   desc:"Hurtige refleksspil",         ico:'<path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/>'},
+    {key:"classic", label:"Klassikere", desc:"Skak, kort og brætspil",      ico:'<path d="M9 21h6M10 17h4l1-6-2-2 1-3-2-2-2 2 1 3-2 2 1 6Z"/>'}
   ];
+  const ROW = Object.fromEntries(ROWS.map(r=>[r.key,r]));
+  const TAGVAR = {arcade:"var(--t-arcade)", puzzle:"var(--t-puzzle)", reflex:"var(--t-reflex)", classic:"var(--t-classic)"};
+  const STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>';
+  const KIND = {
+    here:  {label:"Spil her",  ico:'<path d="M8 5v14l11-7L8 5Z"/>'},
+    page:  {label:"Egen side", ico:'<path d="M7 17 17 7M9 7h8v8"/>'},
+    online:{label:"Online",    ico:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'}
+  };
+  const kindOf = g => !g.href ? "here" : (/^https?:/i.test(g.href) ? "online" : "page");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const cleanDesc = d => String(d||"")
+    .replace(/\s*[—–-]\s*opens in its own page\.\s*/i, ". ")
+    .replace(/\s*Opens in its own page\.?/i, "")
+    .trim();
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  /* ---- miniaturer: coverbillede eller tegnet ikon ---- */
+  function makeThumb(g){
+    const t = document.createElement("span"); t.className = "thumb";
+    if(g.img){
+      const im = document.createElement("img"); im.src = g.img; im.alt = ""; im.loading = "lazy"; im.decoding = "async";
+      if(g.imgFit === "contain") im.className = "contain";
+      t.appendChild(im);
+    } else {
+      const ic = document.createElement("canvas"); ic.width = 240; ic.height = 150;
+      const ictx = ic.getContext("2d");
+      ictx.save(); ictx.translate(45,0); icon(g.id, ictx, 150); ictx.restore();
+      t.appendChild(ic);
+    }
+    return t;
+  }
+
+  /* ---- favoritter og senest spillet ---- */
+  const known = new Set(GAMES.map(g=>g.id));
+  let favs = store.get("ga_favorites", []).filter(id=>known.has(id));
+  let recent = store.get("ga_recent", []).filter(id=>known.has(id));
+  const isFav = id => favs.includes(id);
+  function markPlayed(id){
+    recent = [id, ...recent.filter(r=>r!==id)].slice(0, 10);
+    store.set("ga_recent", recent);
+    const played = store.get("ga_played", []);
+    if(!played.includes(id)){ played.push(id); store.set("ga_played", played); }
+  }
+
+  function launch(g, el){
+    markPlayed(g.id);
+    if(g.href){ SFX.ui(); location.href = g.href; return; }
+    lastCard = el || null; SFX.wake(); SFX.ui(); openGame(g);
+    renderShelves();
+  }
+
+  /* ---- byg alle kort én gang ---- */
+  const cards = new Map();
+  GAMES.forEach((g, i)=>{
+    const kind = kindOf(g);
+    const art = document.createElement("article");
+    art.className = "game"; art.dataset.id = g.id;
+    art.style.setProperty("--accent", TAGVAR[g.tag] || "var(--t-arcade)");
+
+    const link = document.createElement(g.href ? "a" : "button");
+    link.className = "game-link";
+    if(g.href) link.href = g.href; else link.type = "button";
+
+    const thumb = makeThumb(g);
+    const badges = document.createElement("span"); badges.className = "badges";
+    if(g.isNew) badges.innerHTML = '<span class="badge new">Ny</span>';
+    thumb.appendChild(badges);
+    const hi = document.createElement("span"); hi.className = "badge hi"; thumb.appendChild(hi);
+
+    const meta = document.createElement("span"); meta.className = "meta";
+    meta.innerHTML =
+      `<span class="row"><span class="lbl">${esc(ROW[g.tag] ? ROW[g.tag].label : g.tag)}</span>` +
+      `<span class="kind"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${KIND[kind].ico}</svg>${KIND[kind].label}</span></span>` +
+      `<span class="name">${esc(g.name)}</span><span class="desc">${esc(cleanDesc(g.desc))}</span>`;
+    link.append(thumb, meta);
+    link.setAttribute("aria-label", `${g.name} – ${ROW[g.tag] ? ROW[g.tag].label : g.tag}, ${KIND[kind].label.toLowerCase()}`);
+    link.addEventListener("click", e=>{
+      if(g.href){
+        if(e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1){ markPlayed(g.id); return; }
+        e.preventDefault();
+      }
+      launch(g, link);
+    });
+
+    const fav = document.createElement("button");
+    fav.type = "button"; fav.className = "fav"; fav.innerHTML = STAR;
+    fav.addEventListener("click", ()=>{
+      favs = isFav(g.id) ? favs.filter(f=>f!==g.id) : [...favs, g.id];
+      store.set("ga_favorites", favs);
+      paintFav(g.id); renderShelves(); updateCounts();
+      if(activeFilter === "fav") render();
+      if(!reduceMotion){ fav.classList.remove("pop"); void fav.offsetWidth; fav.classList.add("pop"); }
+      SFX.blip();
+    });
+
+    art.append(link, fav);
+    cards.set(g.id, {g, art, link, fav, hi, order:i, kind, hay:norm(`${g.name} ${cleanDesc(g.desc)} ${g.tag} ${ROW[g.tag] ? ROW[g.tag].label : ""} ${KIND[kind].label}`)});
+    paintFav(g.id); paintHi(g.id);
+  });
+
+  function paintFav(id){
+    const c = cards.get(id); if(!c) return;
+    const on = isFav(id);
+    c.fav.setAttribute("aria-pressed", String(on));
+    c.fav.setAttribute("aria-label", on ? `Fjern ${c.g.name} fra favoritter` : `Gem ${c.g.name} som favorit`);
+    c.fav.title = on ? "Fjern fra favoritter" : "Gem som favorit";
+  }
+  function paintHi(id){
+    const c = cards.get(id); if(!c) return;
+    const v = hiOf(id);
+    c.hi.hidden = !v; c.hi.textContent = "HI " + v;
+  }
+
+  /* ---- filtre, søgning og sortering ---- */
   let activeFilter = "all";
   let query = "";
+  const FILTERS = [{key:"all", label:"Alle"}, ...ROWS, {key:"fav", label:"Favoritter"}];
+  const match = (c, f) => f === "all" ? true : f === "fav" ? isFav(c.g.id) : c.g.tag === f;
 
-  ROWS.forEach(r=>{
-    const b=document.createElement("button");
-    b.className="chip"; b.textContent=r.label;
-    b.setAttribute("aria-pressed", r.key===activeFilter);
-    b.onclick=()=>{ activeFilter=r.key; [...filters.children].forEach(c=>c.setAttribute("aria-pressed", c===b)); SFX.ui(); render(); };
+  FILTERS.forEach(r=>{
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.f = r.key;
+    if(TAGVAR[r.key]) b.style.setProperty("--c", TAGVAR[r.key]);
+    b.innerHTML = (TAGVAR[r.key] ? "<i></i>" : r.key === "fav" ? STAR : "") + esc(r.label) + ' <span class="n"></span>';
+    b.setAttribute("aria-pressed", String(r.key === activeFilter));
+    b.addEventListener("click", ()=>{ setFilter(r.key); SFX.ui(); });
     filters.appendChild(b);
   });
 
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  function setFilter(f){
+    activeFilter = f;
+    [...filters.children].forEach(c=>c.setAttribute("aria-pressed", String(c.dataset.f === f)));
+    render(true);
+  }
 
-  function render(){
-    grid.innerHTML="";
-    const list = GAMES.filter(g=>{
-      if(activeFilter!=="all" && g.tag!==activeFilter) return false;
-      if(!query) return true;
-      return (g.name+" "+g.desc+" "+g.tag).toLowerCase().includes(query);
-    });
-    if(!list.length){
-      const p=document.createElement("p"); p.className="empty";
-      p.textContent="No cabinet by that name. Try another row.";
-      grid.appendChild(p);
-      return;
-    }
-    list.forEach(g=>{
-      const card=document.createElement("button");
-      card.className="card";
-      card.style.setProperty("--accent", TAGCOL[g.tag]);
-
-      const thumb=document.createElement("div"); thumb.className="thumb";
-      if(g.img){
-        // games with a cover picture show it instead of the drawn icon
-        const im=document.createElement("img"); im.src=g.img; im.alt=g.name; im.loading="lazy"; im.decoding="async";
-        if(g.imgFit==="contain") im.className="contain";
-        thumb.appendChild(im);
-      } else {
-        const ic=document.createElement("canvas"); ic.width=240; ic.height=150;
-        const ictx=ic.getContext("2d");
-        ictx.fillStyle=COL.bg; ictx.fillRect(0,0,240,150);
-        ictx.save(); ictx.translate(45,0); icon(g.id, ictx, 150); ictx.restore();
-        thumb.appendChild(ic);
-      }
-
-      const hi = +localStorage.getItem("pa_"+g.id) || 0;
-      if(hi){
-        const b=document.createElement("span"); b.className="hi"; b.textContent="HI "+hi;
-        thumb.appendChild(b);
-      }
-      if(g.isNew){
-        const b=document.createElement("span"); b.className="new"; b.textContent="NEW";
-        thumb.appendChild(b);
-      }
-
-      const meta=document.createElement("div"); meta.className="meta";
-      meta.innerHTML=`<span class="lbl">${esc(g.tag)}</span><span class="name">${esc(g.name)}</span><span class="desc">${esc(g.desc)}</span>`;
-      card.append(thumb,meta);
-      card.onclick=()=>{ if(g.href){ SFX.ui(); location.href=g.href; return; } lastCard=card; SFX.wake(); SFX.ui(); openGame(g); };
-      grid.appendChild(card);
+  function updateCounts(){
+    [...filters.children].forEach(b=>{
+      let n = 0; cards.forEach(c=>{ if(match(c, b.dataset.f)) n++; });
+      b.querySelector(".n").textContent = n;
     });
   }
 
-  qInput.addEventListener("input",()=>{ query=qInput.value.trim().toLowerCase(); render(); });
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  function render(animate){
+    const words = norm(query).split(/\s+/).filter(Boolean);
+    let list = [...cards.values()].filter(c => match(c, activeFilter) && words.every(w => c.hay.includes(w)));
+    const s = sortSel.value;
+    if(s === "name") list.sort((a,b)=>a.g.name.localeCompare(b.g.name, "da"));
+    else if(s === "hi") list.sort((a,b)=>hiOf(b.g.id)-hiOf(a.g.id) || a.order-b.order);
+    else list.sort((a,b)=>a.order-b.order);
 
+    grid.replaceChildren(...list.map(c=>c.art));
+    if(animate && !reduceMotion){
+      list.forEach((c,i)=>{ c.art.style.setProperty("--i", Math.min(i, 16)); c.art.classList.remove("enter"); void c.art.offsetWidth; c.art.classList.add("enter"); });
+    }
+    if(!list.length){
+      empty.innerHTML = activeFilter === "fav" && !words.length
+        ? "<strong>Ingen favoritter endnu</strong><span>Tryk på stjernen på et spil for at gemme det her.</span>"
+        : "<strong>Ingen spil matcher</strong><span>Prøv et andet søgeord eller en anden kategori.</span>";
+      grid.appendChild(empty);
+    }
+    const filtered = activeFilter !== "all" || words.length;
+    resultNote.textContent = filtered ? `Viser ${list.length} af ${cards.size} spil` : "";
+  }
+
+  qInput.addEventListener("input", ()=>{ query = qInput.value.trim(); render(false); });
+  sortSel.addEventListener("change", ()=>render(true));
+
+  /* ---- kategorikort ---- */
+  const catsEl = $("#cats");
+  ROWS.forEach(r=>{
+    const n = GAMES.filter(g=>g.tag === r.key).length;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "cat reveal";
+    b.style.setProperty("--accent", TAGVAR[r.key]);
+    b.innerHTML = `<span class="cat-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${r.ico}</svg></span>` +
+      `<span class="n">${n} spil</span><h3>${esc(r.label)}</h3><p>${esc(r.desc)}</p>`;
+    b.addEventListener("click", ()=>{
+      setFilter(r.key); SFX.ui();
+      $("#spil").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth"});
+    });
+    catsEl.appendChild(b);
+  });
+
+  /* ---- hylder: favoritter + senest spillet ---- */
+  function miniEl(g){
+    const el = document.createElement(g.href ? "a" : "button");
+    el.className = "mini";
+    if(g.href) el.href = g.href; else el.type = "button";
+    el.style.setProperty("--accent", TAGVAR[g.tag]);
+    const th = makeThumb(g);
+    const tx = document.createElement("span"); tx.className = "mini-text";
+    const hi = hiOf(g.id);
+    tx.innerHTML = `<span class="name">${esc(g.name)}</span><span class="sub">${esc(ROW[g.tag] ? ROW[g.tag].label : g.tag)}${hi ? " · HI " + hi : ""}</span>`;
+    el.append(th, tx);
+    el.addEventListener("click", e=>{
+      if(g.href && (e.ctrlKey || e.metaKey || e.shiftKey)){ markPlayed(g.id); return; }
+      e.preventDefault(); launch(g, el);
+    });
+    return el;
+  }
+  function renderShelves(){
+    const byId = id => cards.get(id) && cards.get(id).g;
+    const f = favs.map(byId).filter(Boolean);
+    const r = recent.map(byId).filter(Boolean).slice(0, 8);
+    $("#favRow").replaceChildren(...f.map(miniEl));
+    $("#recentRow").replaceChildren(...r.map(miniEl));
+    $("#favShelf").hidden = !f.length;
+    $("#recentShelf").hidden = !r.length;
+    $("#clearRecent").hidden = !r.length;
+    $("#dine").hidden = !f.length && !r.length;
+    $("#statPlayed").textContent = store.get("ga_played", []).filter(id=>known.has(id)).length;
+  }
+  $("#clearRecent").addEventListener("click", ()=>{ recent = []; store.set("ga_recent", recent); renderShelves(); });
+
+  /* ---- spotlight med fremhævede spil (dem med coverbillede) ---- */
+  (function(){
+    const featured = GAMES.filter(g=>g.img);
+    const stage = $("#spotStage"), thumbs = $("#spotThumbs"), root = $("#spotlight");
+    if(!featured.length){ root.hidden = true; return; }
+    const DUR = 6000;
+    root.style.setProperty("--dur", DUR + "ms");
+    let idx = 0, timer = 0, paused = false;
+    const slides = featured.map((g, i)=>{
+      const a = document.createElement("a");
+      a.className = "slide" + (i === 0 ? " on" : ""); a.href = g.href; a.id = "slide-" + i;
+      a.setAttribute("role", "tabpanel"); a.setAttribute("aria-label", `${i+1} af ${featured.length}: ${g.name}`);
+      a.style.setProperty("--accent", TAGVAR[g.tag]);
+      if(i !== 0) a.tabIndex = -1;
+      a.innerHTML = `<img src="${esc(g.img)}" alt="" ${g.imgFit === "contain" ? 'class="contain"' : ""} ${i ? 'loading="lazy"' : ""} decoding="async">` +
+        `<span class="slide-body"><span class="slide-tag">${esc(ROW[g.tag] ? ROW[g.tag].label : g.tag)}</span>` +
+        `<h3>${esc(g.name)}</h3><p>${esc(cleanDesc(g.desc))}</p>` +
+        `<span class="slide-cta">Spil nu <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></span>`;
+      a.addEventListener("click", e=>{ if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); launch(g, a); });
+      stage.appendChild(a);
+      const t = document.createElement("button");
+      t.type = "button"; t.className = "spot-thumb"; t.setAttribute("role", "tab");
+      t.setAttribute("aria-selected", String(i === 0)); t.setAttribute("aria-controls", a.id);
+      t.setAttribute("aria-label", g.name); t.title = g.name;
+      t.innerHTML = `<img src="${esc(g.img)}" alt="" loading="lazy" decoding="async" ${g.imgFit === "contain" ? 'class="contain"' : ""}><span class="bar"></span>`;
+      t.addEventListener("click", ()=>{ go(i); restart(); });
+      thumbs.appendChild(t);
+      return {a, t};
+    });
+    function go(i){
+      idx = (i + slides.length) % slides.length;
+      slides.forEach((s, k)=>{
+        const on = k === idx;
+        s.a.classList.toggle("on", on); s.a.tabIndex = on ? 0 : -1;
+        s.t.setAttribute("aria-selected", String(on));
+        if(on){ const bar = s.t.querySelector(".bar"); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+      });
+    }
+    function restart(){
+      clearInterval(timer);
+      if(reduceMotion || paused) return;
+      timer = setInterval(()=>go(idx + 1), DUR);
+    }
+    const pause = p => { paused = p; root.classList.toggle("paused", p); restart(); };
+    root.addEventListener("pointerenter", e=>{ if(e.pointerType === "mouse") pause(true); });
+    root.addEventListener("pointerleave", e=>{ if(e.pointerType === "mouse") pause(false); });
+    root.addEventListener("focusin", ()=>pause(true));
+    root.addEventListener("focusout", e=>{ if(!root.contains(e.relatedTarget)) pause(false); });
+    thumbs.addEventListener("keydown", e=>{
+      if(e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault(); go(idx + (e.key === "ArrowRight" ? 1 : -1)); slides[idx].t.focus();
+    });
+    document.addEventListener("visibilitychange", ()=>{ if(document.hidden) clearInterval(timer); else restart(); });
+    if(reduceMotion) root.classList.add("paused");
+    restart();
+  })();
+
+  /* ============================ CABINET ============================ */
   let current=null, lastCard=null;
 
   function openGame(def){
@@ -2064,11 +2390,13 @@
     current = { inst, loop, listeners, env, def };
     setPaused(false);
     cabinet.classList.add("open");
+    document.body.style.overflow = "hidden";
     cabClose.focus();
   }
 
   function closeGame(){
     if(!current)return;
+    const id = current.def.id;
     try{ current.inst.destroy && current.inst.destroy(); }catch(e){}
     current.loop.stop();
     current.listeners.forEach(([t,ty,fn,o])=>t.removeEventListener(ty,fn,o));
@@ -2077,7 +2405,10 @@
     current=null;
     setPaused(false);
     cabinet.classList.remove("open");
-    if(lastCard){ try{ lastCard.focus(); }catch(e){} }
+    document.body.style.overflow = "";
+    paintHi(id); renderShelves();
+    if(sortSel.value === "hi") render(false);
+    if(lastCard && document.contains(lastCard)){ try{ lastCard.focus(); }catch(e){} }
   }
 
   function setPaused(p){
@@ -2086,31 +2417,40 @@
     current.loop.last = performance.now();
     veil.classList.toggle("on", p);
     cabPause.classList.toggle("on", p);
-    cabPause.title = p ? "Resume (P)" : "Pause (P)";
+    cabPause.title = p ? "Fortsæt (P)" : "Pause (P)";
   }
 
-  function paintSoundBtn(){
-    cabSound.classList.toggle("on", SFX.enabled());
-    cabSound.textContent = SFX.enabled() ? "♪" : "✕";
-    cabSound.title = SFX.enabled() ? "Sound on" : "Sound off";
+  /* ---- lyd ---- */
+  const knobSound = $("#knobSound");
+  function paintSound(){
+    const on = SFX.enabled();
+    cabSound.classList.toggle("on", on);
+    cabSound.textContent = on ? "♪" : "✕";
+    cabSound.title = on ? "Lyd til" : "Lyd fra";
+    knobSound.setAttribute("aria-pressed", String(on));
+    knobSound.title = on ? "Lyd til" : "Lyd fra";
+    knobSound.querySelector(".w").style.display = on ? "" : "none";
+    knobSound.querySelector(".x").style.display = on ? "none" : "";
   }
-  paintSoundBtn();
-  cabSound.onclick=()=>{ SFX.set(!SFX.enabled()); paintSoundBtn(); paintKnob(); SFX.ui(); };
+  paintSound();
+  const toggleSound = ()=>{ SFX.set(!SFX.enabled()); paintSound(); SFX.ui(); };
+  cabSound.onclick = toggleSound;
+  knobSound.onclick = toggleSound;
   cabPause.onclick=()=>{ if(current) setPaused(!current.loop.paused); };
 
-  // cabinet front panel: green = random game, red = sound, switches are just for fun
-  $("#gameCount").textContent = GAMES.length;
-  const knobSound = $("#knobSound");
-  const paintKnob = ()=>knobSound.classList.toggle("off", !SFX.enabled());
-  paintKnob();
-  knobSound.onclick=()=>{ SFX.set(!SFX.enabled()); paintKnob(); paintSoundBtn(); SFX.ui(); };
-  $("#knobRandom").onclick=()=>{
-    const cards=[...grid.querySelectorAll(".card")];
-    if(cards.length) cards[rand(cards.length)].click();
+  /* ---- tilfældigt spil (blandt de viste kort) ---- */
+  $("#knobRandom").onclick = ()=>{
+    const shown = [...grid.querySelectorAll(".game")].map(a=>cards.get(a.dataset.id)).filter(Boolean);
+    const pool = shown.length ? shown : [...cards.values()];
+    const c = pool[rand(pool.length)];
+    launch(c.g, c.link);
   };
-  document.querySelectorAll(".switches button").forEach(b=>{
-    b.onclick=()=>{ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true"); SFX.blip(); };
-  });
+
+  /* ---- tal ---- */
+  $("#gameCount").textContent = GAMES.length;
+  $("#statGames").textContent = GAMES.length;
+  $("#statHere").textContent = GAMES.filter(g=>!g.href).length;
+  $("#statNew").textContent = GAMES.filter(g=>g.isNew).length;
 
   document.addEventListener("visibilitychange",()=>{ if(document.hidden && current) setPaused(true); });
 
@@ -2118,7 +2458,12 @@
   cabRestart.onclick=()=>{ if(current&&current.env.reset){ SFX.ui(); setPaused(false); current.env.reset(); } };
   cabinet.addEventListener("pointerdown",e=>{ if(e.target===cabinet)closeGame(); });
   window.addEventListener("keydown",e=>{
-    if(!current) return;
+    if(!current){
+      const typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable='true']");
+      if(e.key === "/" && !typing){ e.preventDefault(); focusSearch(); }
+      else if(e.key === "Escape" && !mobileMenu.hidden){ closeMenu(); menuBtn.focus(); }
+      return;
+    }
     if(e.key==="Escape"){ closeGame(); return; }
     if(e.key.toLowerCase()==="p" && !e.repeat){ setPaused(!current.loop.paused); return; }
     if(e.key===" "||e.key.startsWith("Arrow")) e.preventDefault();
@@ -2154,7 +2499,48 @@
     play.addEventListener("pointercancel",()=>{ live=false; });
   })();
 
-  render();
+  /* ============================ SIDE-UI ============================ */
+  function focusSearch(){
+    closeMenu();
+    $("#spil").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth"});
+    setTimeout(()=>qInput.focus({preventScroll:true}), reduceMotion ? 0 : 350);
+  }
+  document.querySelectorAll("[data-focus-search]").forEach(b=>b.addEventListener("click", focusSearch));
+
+  const menuBtn = $("#menuBtn"), mobileMenu = $("#mobileMenu");
+  function closeMenu(){ mobileMenu.hidden = true; menuBtn.setAttribute("aria-expanded","false"); menuBtn.setAttribute("aria-label","Åbn menu"); }
+  menuBtn.addEventListener("click", ()=>{
+    const open = mobileMenu.hidden;
+    mobileMenu.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Luk menu" : "Åbn menu");
+  });
+  mobileMenu.addEventListener("click", e=>{ if(e.target.closest("a")) closeMenu(); });
+
+  const nav = $("#nav");
+  const onScroll = ()=>nav.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+  if("IntersectionObserver" in window){
+    const links = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+    const spy = new IntersectionObserver(es=>es.forEach(en=>{
+      if(en.isIntersecting) links.forEach(a=>a.classList.toggle("current", a.getAttribute("href") === "#"+en.target.id));
+    }), {rootMargin:"-45% 0px -50% 0px"});
+    links.forEach(a=>{ const s = $(a.getAttribute("href")); if(s) spy.observe(s); });
+  }
+
+  (function(){
+    const els = [...document.querySelectorAll(".reveal")];
+    if(reduceMotion || !("IntersectionObserver" in window)){ els.forEach(e=>e.classList.add("in")); return; }
+    const io = new IntersectionObserver(es=>es.forEach(en=>{
+      if(en.isIntersecting || en.boundingClientRect.top < 0){ en.target.classList.add("in"); io.unobserve(en.target); }
+    }), {rootMargin:"0px 0px -8% 0px"});
+    els.forEach(e=>io.observe(e));
+  })();
+
+  updateCounts();
+  renderShelves();
+  render(false);
 })();
 </script>
 
