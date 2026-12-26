@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrejsRally</title>
+  <meta name="description" content="GrejsRally - 3D-racerspil på GrejsAlley. Kør baner, drift gennem svingene, slå dine egne tider og konkurrér på leaderboards.">
+  <meta name="theme-color" content="#0b0c10">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/rally.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.min.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="ui"></div>
+  <div id="boot" class="boot">
+    <div class="boot-logo">GREJS<span>RALLY</span></div>
+    <div class="boot-bar"><i></i></div>
+    <div class="boot-msg">Indlæser...</div>
+    <noscript><p class="boot-error">GrejsRally kræver JavaScript.</p></noscript>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

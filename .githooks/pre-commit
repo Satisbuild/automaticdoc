@@ -32,3 +32,8 @@ if [ -d GrejsDart ]; then
   node GrejsDart/scripts/stamp-service-worker.js || exit 1
   git add GrejsDart/index.html GrejsDart/service-worker.js
 fi
+
+# GrejsRally: kører testene af fysik, baner, replays og progression (spillets delte kerne).
+if [ -d grejsalley/GrejsRally ]; then
+  node grejsalley/GrejsRally/tests/run-tests.js > /dev/null || { node grejsalley/GrejsRally/tests/run-tests.js; exit 1; }
+fi
