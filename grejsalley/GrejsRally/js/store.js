@@ -37,7 +37,7 @@ export const DEFAULT_BINDINGS = Object.freeze({
 });
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  quality: 'high', // low | medium | high | ultra
+  quality: 'auto', // auto | low | medium | high (auto: lav på mobil, ellers efter maskinen)
   renderScale: 1,
   masterVolume: 0.8,
   sfxVolume: 0.9,
@@ -51,6 +51,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   ghostSource: 'pb', // pb | record
   minimap: true,
   showFps: false,
+  touchControls: 'auto', // auto | on | off
+  touchOpacity: 0.55,
+  dynamicRes: true, // sænk opløsningen midlertidigt, hvis FPS falder
   bindings: DEFAULT_BINDINGS,
 });
 

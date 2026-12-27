@@ -1,6 +1,6 @@
 /* =====================================================================
    GREJSRALLY - input.js
-   Tastatur (med frie keybindings) og gamepad. Giver en input-maske pr.
+   Tastatur (med frie keybindings), gamepad og touch-knapper. Giver en input-maske pr.
    tick til simulationen og "handlinger" (genstart, kamera, pause).
    ===================================================================== */
 import { IN } from './core/physics.js';
@@ -11,6 +11,9 @@ let bindings = {};
 let codeToActions = new Map();
 let captureFn = null;
 let prevPad = {};
+
+/** Touch-knappernes tilstand (skrives af ui/touch.js). */
+export const touchState = { throttle: false, brake: false, left: false, right: false, handbrake: false };
 
 export function setBindings(b) {
   bindings = b;
@@ -71,7 +74,7 @@ function padState() {
 /** Input-maske til simulationen (kaldes én gang pr. tick). */
 export function inputMask() {
   const pad = padState();
-  const act = (a) => isAction(a) || (pad && pad[a]);
+  const act = (a) => isAction(a) || (pad && pad[a]) || touchState[a];
   let m = 0;
   if (act('throttle')) m |= IN.THROTTLE;
   if (act('brake')) m |= IN.BRAKE;

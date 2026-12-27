@@ -7,7 +7,7 @@
 //   caches ALDRIG - et spil må ikke få en gammel cloud-save serveret, når man er offline.
 
 // <precache> (genereret af tools/update-sw.js - rediger ikke i hånden)
-const VERSION = 'bd3567715b';
+const VERSION = 'f0f5e6a85f';
 const PRECACHE = [
   "/",
   "/Automatikteknikker.ico",
@@ -219,10 +219,12 @@ const PRECACHE = [
   "/grejsalley/GrejsRally/js/config.js",
   "/grejsalley/GrejsRally/js/core/cars.js",
   "/grejsalley/GrejsRally/js/core/dmath.js",
+  "/grejsalley/GrejsRally/js/core/offroad.js",
   "/grejsalley/GrejsRally/js/core/physics.js",
   "/grejsalley/GrejsRally/js/core/progression.js",
   "/grejsalley/GrejsRally/js/core/race.js",
   "/grejsalley/GrejsRally/js/core/replay.js",
+  "/grejsalley/GrejsRally/js/core/scenery.js",
   "/grejsalley/GrejsRally/js/core/track.js",
   "/grejsalley/GrejsRally/js/core/tracks.js",
   "/grejsalley/GrejsRally/js/core/version.js",
@@ -233,6 +235,8 @@ const PRECACHE = [
   "/grejsalley/GrejsRally/js/render/carModel.js",
   "/grejsalley/GrejsRally/js/render/effects.js",
   "/grejsalley/GrejsRally/js/render/environments.js",
+  "/grejsalley/GrejsRally/js/render/lod.js",
+  "/grejsalley/GrejsRally/js/render/props.js",
   "/grejsalley/GrejsRally/js/render/renderer.js",
   "/grejsalley/GrejsRally/js/render/textures.js",
   "/grejsalley/GrejsRally/js/render/trackMesh.js",
@@ -243,9 +247,11 @@ const PRECACHE = [
   "/grejsalley/GrejsRally/js/ui/icons.js",
   "/grejsalley/GrejsRally/js/ui/raceUi.js",
   "/grejsalley/GrejsRally/js/ui/screens.js",
+  "/grejsalley/GrejsRally/js/ui/touch.js",
   "/grejsalley/GrejsRally/js/world.js",
   "/grejsalley/GrejsRally/package.json",
   "/grejsalley/GrejsRally/tests/run-tests.js",
+  "/grejsalley/GrejsRally/tools/calibrate.mjs",
   "/grejsalley/GrejsRally/vendor/THREE-LICENSE.txt",
   "/grejsalley/GrejsRally/vendor/three.min.js",
   "/grejsalley/GrejsSpider/assets/icons/logo.svg",

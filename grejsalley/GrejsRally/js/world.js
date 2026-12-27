@@ -57,11 +57,11 @@ export function carVisual(car) {
   const q = car.q;
   const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
   const rx = -fz, rz = fx;
-  const trx = -q.tz, trz = q.tx;
   return {
     x: car.x, y: car.y, z: car.z, yaw: car.yaw, steer: car.steer, speed: car.speed, vF: car.vF, vy: car.vy,
     ground: car.ground, lonAccel: car.lonAccel, latAccel: car.latAccel, landing: car.landing,
-    gradF: q.slope * (fx * q.tx + fz * q.tz) + q.bank * (fx * trx + fz * trz),
-    gradR: q.slope * (rx * q.tx + rz * q.tz) + q.bank * (rx * trx + rz * trz),
+    gradF: q.gx * fx + q.gz * fz,
+    gradR: q.gx * rx + q.gz * rz,
+    surf: car.surf,
   };
 }

@@ -209,7 +209,7 @@ export function updateEngine(speed, throttle, slip, surfaceKey, airborne, paused
   engine.lp.frequency.setTargetAtTime(500 + (throttle ? 2200 : 700) * (0.4 + r * 0.6), t, 0.05);
   engine.out.gain.setTargetAtTime(throttle ? 0.24 : 0.15, t, 0.08);
 
-  const loose = surfaceKey === 'gravel' || surfaceKey === 'dirt' || surfaceKey === 'snow';
+  const loose = surfaceKey !== 'asphalt' && surfaceKey !== 'ice';
   const skidAmt = airborne ? 0 : Math.max(0, Math.min(1, slip));
   engine.skidF.frequency.setTargetAtTime(surfaceKey === 'asphalt' ? 1600 : surfaceKey === 'ice' ? 2400 : 900, t, 0.1);
   engine.skidG.gain.setTargetAtTime((loose ? 0.12 : 0.22) * skidAmt * Math.min(1, v / 8), t, 0.04);

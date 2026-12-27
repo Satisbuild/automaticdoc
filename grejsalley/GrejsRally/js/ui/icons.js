@@ -81,7 +81,7 @@ export function trackThumbSVG(def, W = 300, H = 150, { detail = false } = {}) {
   const si = t.startIndex, fi = t.finishIndex;
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${env.skyTop}"/><stop offset="0.55" stop-color="${env.skyHorizon}"/><stop offset="1" stop-color="${env.ground[0]}"/>
+      <stop offset="0" stop-color="${env.skyTop}"/><stop offset="0.55" stop-color="${env.skyHorizon}"/><stop offset="1" stop-color="${env.grass}"/>
     </linearGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#${id})"/>
     <rect width="${W}" height="${H}" fill="rgba(5,6,10,0.45)"/>

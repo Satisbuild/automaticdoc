@@ -5,10 +5,11 @@
    ===================================================================== */
 import assert from 'node:assert/strict';
 import { dsin, dcos, datan2, wrapAngle } from '../js/core/dmath.js';
-import { buildTrack, queryTrack, makeQuery } from '../js/core/track.js';
+import { buildTrack, prepareTrack, queryTrack, makeQuery, SURFACES, SURFACE_BY_KEY, OFFROAD } from '../js/core/track.js';
+import { KIND, CAR_RADIUS } from '../js/core/scenery.js';
 import { TRACKS, MEDALS, medalFor } from '../js/core/tracks.js';
 import { PHYSICS, CarSim, IN, TICK_HZ } from '../js/core/physics.js';
-import { RaceSim, simulateReplay, autopilotInput } from '../js/core/race.js';
+import { RaceSim, simulateReplay, autopilotInput, branchRoute } from '../js/core/race.js';
 import { encodeInputs, decodeInputs, makeReplay, intToSens } from '../js/core/replay.js';
 import { CARS, PAINTS, RIMS, DECALS, AVATARS, sanitizeCosmetics } from '../js/core/cars.js';
 import { levelInfo, xpForLevel, newProgress, applyRun, isCarUnlocked, dailyTrackId, ACHIEVEMENTS } from '../js/core/progression.js';
@@ -31,15 +32,15 @@ function test(name, fn) {
    js/core/version.js (gamle rekorder er så ikke længere sammenlignelige)
    og opdatér tallene her. */
 const GOLDEN = {
-  'grejs-ring': 31929,
-  grusgraven: 34565,
-  skovstien: 31852,
-  bjergpasset: 42085,
-  snedriven: 37018,
-  hoppebakken: 32365,
-  kanten: 36247,
+  'grejs-ring': 32021,
+  grusgraven: 35464,
+  skovstien: 33398,
+  bjergpasset: 44116,
+  snedriven: 38241,
+  hoppebakken: 35555,
+  kanten: 36324,
 };
-const GOLDEN_SIM_VERSION = 1;
+const GOLDEN_SIM_VERSION = 2;
 
 function autopilotRun(def) {
   const track = buildTrack(def);
@@ -104,11 +105,11 @@ test('alle bane-id\'er er unikke', () => {
   assert.equal(new Set(TRACKS.map((t) => t.id)).size, TRACKS.length);
 });
 test('queryTrack giver lateral offset med korrekt fortegn', () => {
-  const t = buildTrack(TRACKS[0]);
+  const t = prepareTrack(buildTrack(TRACKS[0]));
   const q = makeQuery();
   const i = t.startIndex + 10;
   // højre = (-tz, tx)
-  queryTrack(t, t.x[i] - t.tz[i] * 3, t.z[i] + t.tx[i] * 3, i, q);
+  queryTrack(t, t.x[i] - t.tz[i] * 3, t.z[i] + t.tx[i] * 3, q);
   assert.ok(Math.abs(q.lat - 3) < 1e-6);
 });
 
@@ -159,18 +160,188 @@ test('fald i hul giver automatisk respawn', () => {
   const def = TRACKS.find((d) => d.id === 'hoppebakken');
   const t = buildTrack(def);
   const sim = new RaceSim(t, 1);
-  // Kør langsomt ud over den første rampe (gas i korte stød).
-  for (let i = 0; i < TICK_HZ * 40 && sim.stats.respawns === 0; i++) sim.step(i % 6 === 0 ? IN.THROTTLE : 0);
+  // Kør for langsomt (ca. 30 km/t) ud over den første rampe.
+  for (let i = 0; i < TICK_HZ * 40 && sim.stats.respawns === 0; i++) sim.step(sim.car.speed < 8.5 ? IN.THROTTLE : 0);
   assert.equal(sim.stats.respawns, 1);
 });
-test('væggene holder bilen på banen', () => {
+/* Hjælper: sæt bilen på underlaget (efter at testen har flyttet den). */
+function placeOnGround(t, car) {
+  const q = makeQuery();
+  queryTrack(t, car.x, car.z, q);
+  car.y = q.y; car.vy = 0; car.ground = true;
+}
+
+/* Hjælper: bil på et lige stykke, flyttet `lat` meter til siden, med fart `v` fremad. */
+function carAt(t, lat, v) {
+  const car = new CarSim(t, 1);
+  // Find et langt lige stykke midt på banen.
+  let i = t.startIndex + 20;
+  for (let k = t.startIndex + 20; k < t.finishIndex - 30; k++) {
+    let ok = true;
+    for (let j = k - 15; j <= k + 30; j++) if (t.curv[j] !== 0 || t.gap[j]) { ok = false; break; }
+    if (ok) { i = k; break; }
+  }
+  car.reset(i);
+  car.x += -t.tz[i] * lat;
+  car.z += t.tx[i] * lat;
+  car.vx = t.tx[i] * v;
+  car.vz = t.tz[i] * v;
+  placeOnGround(t, car);
+  car.step(0);
+  return car;
+}
+
+test('ingen vægge: bilen kan køre ud over vejkanten og ud på græsset', () => {
   const t = buildTrack(TRACKS[0]);
   const sim = new RaceSim(t, 1);
-  for (let i = 0; i < TICK_HZ * 15; i++) {
-    sim.step(IN.THROTTLE | IN.LEFT);
-    assert.ok(Math.abs(sim.car.q.lat) <= sim.car.q.w - PHYSICS.carHalfWidth + 0.05);
+  let maxEdge = -99, offRoadSpeed = 0;
+  for (let i = 0; i < TICK_HZ * 6; i++) {
+    sim.step(i < 120 ? IN.THROTTLE : IN.THROTTLE | IN.LEFT);
+    maxEdge = Math.max(maxEdge, sim.car.q.edge);
+    if (sim.car.q.edge > 4) offRoadSpeed = Math.max(offRoadSpeed, sim.car.speed);
+  }
+  assert.ok(maxEdge > 8, 'bilen kom ikke ud over kanten: ' + maxEdge);
+  assert.ok(offRoadSpeed > 10, 'bilen blev stoppet ved kanten');
+});
+test('græs: bilen mister fart gradvist - ikke et brat stop', () => {
+  const t = prepareTrack(buildTrack(TRACKS[0]));
+  const clearAhead = (c) => t.terrain.scenery.list.every((o) => {
+    const ex = o.x - c.x, ez = o.z - c.z;
+    const along = ex * Math.sin(c.yaw) + ez * Math.cos(c.yaw);
+    const side = Math.abs(ex * Math.cos(c.yaw) - ez * Math.sin(c.yaw));
+    return along < -2 || along > 70 || side > o.br + 3;
+  });
+  let lat = 0;
+  for (const L of [16, -16, 19, -19, 22, -22, 25, -25, 28, -28]) {
+    const c = carAt(t, L, 0);
+    if (c.q.surf === SURFACE_BY_KEY.grass && !c.q.oob && clearAhead(c)) { lat = L; break; }
+  }
+  assert.ok(lat !== 0, 'fandt ikke fri græsflade ved siden af vejen');
+  const car = carAt(t, lat, 45);
+  const road = carAt(t, 0, 45);
+  const sp = [];
+  for (let i = 0; i < TICK_HZ * 1.5; i++) { car.step(IN.THROTTLE); road.step(IN.THROTTLE); sp.push(car.speed); }
+  assert.ok(sp[Math.round(TICK_HZ * 0.25)] > 38, 'for brat opbremsning: ' + sp[Math.round(TICK_HZ * 0.25)]);
+  assert.ok(sp[sp.length - 1] < 34, 'bilen bliver ikke langsommere på græs: ' + sp[sp.length - 1]);
+  for (let i = 1; i < sp.length; i++) assert.ok(sp[i - 1] - sp[i] < 0.35, 'pludseligt fartfald ved tick ' + i);
+  assert.ok(road.speed > 44, 'samme bil på asfalt holder farten: ' + road.speed);
+  // Man kan altid køre tilbage på vejen: også på græs accelererer bilen fra stilstand.
+  const slow = carAt(t, lat, 0);
+  for (let i = 0; i < TICK_HZ * 2; i++) slow.step(IN.THROTTLE);
+  assert.ok(slow.speed > 12, 'bilen kan ikke komme op i fart på græs');
+});
+test('underlaget blandes glidende fra vej til rabat til terræn', () => {
+  const t = prepareTrack(buildTrack(TRACKS[0]));
+  const q = makeQuery();
+  const i = t.startIndex + 30;
+  let prev = null;
+  for (let lat = 0; lat < t.w[i] + 12; lat += 0.05) {
+    queryTrack(t, t.x[i] - t.tz[i] * lat, t.z[i] + t.tx[i] * lat, q);
+    if (prev) {
+      assert.ok(Math.abs(q.grip - prev.grip) < 0.02, 'greb springer ved ' + lat.toFixed(2));
+      assert.ok(Math.abs(q.slow - prev.slow) < 0.02, 'modstand springer ved ' + lat.toFixed(2));
+      assert.ok(Math.abs(q.y - prev.y) < 0.12, 'højden springer ved ' + lat.toFixed(2));
+    }
+    prev = { grip: q.grip, slow: q.slow, y: q.y };
   }
 });
+test('alle underlag har fælles værdier (ingen bil-specifikke)', () => {
+  for (const s of SURFACES) {
+    assert.ok(Object.isFrozen(s));
+    for (const k of ['grip', 'traction', 'drag', 'slow']) assert.equal(typeof s[k], 'number');
+  }
+  assert.ok(SURFACES[SURFACE_BY_KEY.grass].slow > SURFACES[SURFACE_BY_KEY.gravel].slow);
+  assert.ok(SURFACES[SURFACE_BY_KEY.gravel].grip < SURFACES[SURFACE_BY_KEY.asphalt].grip);
+  assert.ok(SURFACES[SURFACE_BY_KEY.mud].slow > SURFACES[SURFACE_BY_KEY.grass].slow);
+});
+test('for langt ude i landskabet -> respawn ved sidste checkpoint', () => {
+  const t = prepareTrack(buildTrack(TRACKS[0]));
+  const sim = new RaceSim(t, 1);
+  for (let i = 0; i < 60; i++) sim.step(IN.THROTTLE);
+  const c = sim.car, i = c.idx;
+  c.x = t.x[i] - t.tz[i] * (t.w[i] + OFFROAD.outOfBounds + 6);
+  c.z = t.z[i] + t.tx[i] * (t.w[i] + OFFROAD.outOfBounds + 6);
+  sim.step(0);
+  assert.equal(sim.stats.respawns, 1);
+  assert.ok(Math.abs(sim.car.x - t.x[t.startIndex]) < 1);
+});
+test('forhindringer: bilen kan ikke køre igennem træer, sten og huse', () => {
+  for (const def of TRACKS) {
+    const t = prepareTrack(buildTrack(def));
+    const list = t.terrain.scenery.list;
+    assert.ok(list.length > 20, def.id + ': for få forhindringer');
+    const pick = [list.find((o) => o.k === KIND.TREE), list.find((o) => o.k === KIND.ROCK), list.find((o) => o.k === KIND.HOUSE)].filter(Boolean);
+    for (const o of pick) {
+      const car = new CarSim(t, 1);
+      car.x = o.x - (o.br + 8); car.z = o.z;
+      placeOnGround(t, car);
+      car.vx = 25; car.vz = 0; car.yaw = Math.PI / 2;
+      let hit = 0;
+      for (let k = 0; k < TICK_HZ; k++) {
+        car.step(0);
+        hit = Math.max(hit, car.impact);
+        if (o.r != null) assert.ok(Math.hypot(car.x - o.x, car.z - o.z) >= o.r + CAR_RADIUS - 0.05, def.id + ': kørte ind i forhindring');
+      }
+      assert.ok(hit > 5, def.id + ': ingen kollision med ' + o.k);
+      assert.ok(car.x < o.x, def.id + ': kørte igennem ' + o.k);
+    }
+  }
+});
+test('ingen forhindringer på vejen, smutvejene eller ved portene', () => {
+  for (const def of TRACKS) {
+    const t = prepareTrack(buildTrack(def));
+    const q = makeQuery();
+    for (const o of t.terrain.scenery.list) {
+      queryTrack(t, o.x, o.z, q);
+      assert.ok(q.edge > o.br + 1, `${def.id}: forhindring for tæt på vejen`);
+      assert.ok(q.branchEdge > o.br + 1, `${def.id}: forhindring på en smutvej`);
+    }
+  }
+});
+test('porte: kørsel uden om en port tæller ikke', () => {
+  const t = prepareTrack(buildTrack(TRACKS[0]));
+  const g = t.gates[0];
+  const sim = new RaceSim(t, 1);
+  const c = sim.car;
+  const off = g.hw + 4;
+  c.reset(g.i - 10);
+  c.x = t.x[g.i - 10] - g.tz * off; c.z = t.z[g.i - 10] + g.tx * off;
+  c.vx = g.tx * 30; c.vz = g.tz * 30; c.yaw = Math.atan2(g.tx, g.tz);
+  for (let k = 0; k < TICK_HZ * 2; k++) sim.step(IN.THROTTLE);
+  assert.equal(sim.nextCp, 0, 'porten blev talt med, selvom bilen kørte udenom');
+});
+test('en smutvej, der springer en port over, afvises', () => {
+  const def = { ...TRACKS[0], branches: [{ from: [0, 0.2], to: [5, 0.5], surface: 'gravel' }] };
+  assert.throws(() => buildTrack(def), /checkpoint/);
+});
+for (const def of TRACKS) {
+  test(`${def.id}: alle smutveje kan køres og giver gyldige tider`, () => {
+    const t = prepareTrack(buildTrack(def));
+    assert.ok(t.branches.length >= 1, 'banen har ingen smutvej');
+    const q = makeQuery();
+    t.branches.forEach((b, k) => {
+      for (let i = 0; i < b.n; i++) {
+        queryTrack(t, b.x[i], b.z[i], q);
+        assert.ok(!q.oob && !q.hole, `${b.name}: uden for banen ved ${i}`);
+      }
+      const sim = new RaceSim(t, 1);
+      const path = branchRoute(t, k);
+      const inputs = [];
+      let onBranch = 0;
+      while (!sim.finished && sim.tick < TICK_HZ * 300) {
+        const m = autopilotInput(sim, 1, path);
+        inputs.push(m);
+        sim.step(m);
+        if (sim.car.q.branch === k && sim.car.q.branchEdge < 0 && !sim.car.q.onRoad) onBranch++;
+      }
+      assert.ok(sim.finished, `${b.name}: ikke gennemført`);
+      assert.equal(sim.stats.respawns, 0, `${b.name}: respawn`);
+      assert.ok(onBranch > TICK_HZ, `${b.name}: kørte ikke på smutvejen`);
+      // Tiden genberegnes præcis som på serveren.
+      assert.equal(simulateReplay(buildTrack(def), Uint8Array.from(inputs), 1).timeMs, sim.finishMs);
+    });
+  });
+}
 test('drift: håndbremse giver sidelæns glid', () => {
   const t = buildTrack(TRACKS[0]);
   const car = new CarSim(t, 1);

@@ -31,13 +31,19 @@ npm test        # fysik, baner, replay-determinisme og progression (kører også
 - Klienten sender ikke en tid, men en komprimeret input-replay. Serveren genberegner løbet med samme kerne.
 - Ændres `js/core/` (fysik eller baner):
   1. hæv `SIM_VERSION` i `js/core/version.js`,
-  2. opdater `GOLDEN` i `tests/run-tests.js` (og evt. `MEDALS` i `tracks.js`),
+  2. kør `node tools/calibrate.mjs` (opdaterer `GOLDEN` i testene og `MEDALS` i `tracks.js`),
   3. kør `npm run sync-core` i backend-mappen.
+- Version 2.0 (`SIM_VERSION = 2`): åben verden uden bander, græs/grus/mudder-underlag, smutveje og
+  forhindringer (træer, sten, gårde). Rekorder er gemt pr. `SIM_VERSION`, så gamle tider fra version 1
+  sammenlignes ikke med de nye baner (leaderboards starter forfra).
+- Smutveje (`branches` i `tracks.js`) valideres ved opbygning: de må ikke springe et checkpoint over.
+- Mobil: touch-knapper vises automatisk på touch-skærme (Indstillinger > Styring), grafikken står på
+  "Auto" (lav på mobil) og opløsningen sænkes dynamisk, hvis billedraten falder.
 
 ## Ny bane
 
 Tilføj en definition i `js/core/tracks.js` (segmenter: `straight`/`turn` med `dy`, `width`, `bank`,
-`surface`, `gap`, `cp`). Testene kontrollerer automatisk at banen er kørbar og kan gennemføres af autopiloten.
+`surface`, `gap`, `cp`; samt `branches`, `scenery`, `offroad`/`shoulder` - se kommentaren øverst i filen). Testene kontrollerer automatisk at banen er kørbar og kan gennemføres af autopiloten.
 
 ## Backend-adresse
 

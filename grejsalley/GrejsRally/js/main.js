@@ -14,6 +14,11 @@ import { TRACKS, TRACK_BY_ID } from './core/tracks.js';
 import { h, ui, clear, modal, toast } from './ui/dom.js';
 import { showPause, showResults } from './ui/raceUi.js';
 import * as screens from './ui/screens.js';
+import { wantsTouch, enterMobileFullscreen, rotateHint } from './ui/touch.js';
+
+// Ingen browser-zoom/scroll under spillet (iOS ignorerer user-scalable=no).
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 const bootEl = document.getElementById('boot');
 const bootBar = bootEl.querySelector('.boot-bar i');
@@ -85,6 +90,8 @@ const app = {
 
   async startRace(trackId, opts = {}) {
     unlockAudio();
+    const touch = wantsTouch(this.settings.touchControls);
+    if (touch) enterMobileFullscreen(); // skal ske direkte i trykket
     if (this.screen) { this.screen.destroy && this.screen.destroy(); this.screen = null; }
     clear(ui);
     if (this.session) { this.session.destroy(); this.session = null; }
@@ -93,6 +100,7 @@ const app = {
     this.view = null;
     this.currentName = 'race';
     store.saveLastTrack(trackId);
+    if (touch) await rotateHint();
     const loading = h('div.boot', h('div.boot-logo', { html: 'GREJS<span>RALLY</span>' }), h('div.boot-msg', `Indlæser ${TRACK_BY_ID[trackId].name}…`));
     ui.appendChild(loading);
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));

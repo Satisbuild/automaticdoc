@@ -39,7 +39,7 @@ export class CameraRig {
     // Kameraets retning følger bilens retning, lidt forsinket - og kigger bagud ved bakning.
     const targetYaw = v.vF < -3 ? v.yaw + Math.PI : v.yaw;
     if (!this.initialized) this.yaw = targetYaw;
-    this.yaw = wrap(this.yaw + wrap(targetYaw - this.yaw) * k(this.mode === 2 ? 20 : 5.5));
+    this.yaw = wrap(this.yaw + wrap(targetYaw - this.yaw) * k(this.mode === 2 ? 20 : this.mode === 0 ? 4.2 : 5.5));
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     const speedK = Math.min(1, v.speed / 50);
 
@@ -56,14 +56,16 @@ export class CameraRig {
       this.pos.set(px, py, pz);
       this.look.set(lx, ly, lz);
     } else {
-      const d = (this.mode === 0 ? 6.6 : 4.3) * this.distance * (1 + speedK * 0.12);
-      const h = (this.mode === 0 ? 2.5 : 1.65) * (0.8 + this.distance * 0.2);
+      // Standard: bag og et stykke over bilen med godt udsyn over vejen.
+      const d = (this.mode === 0 ? 7.6 : 4.8) * this.distance * (1 + speedK * 0.1);
+      const h = (this.mode === 0 ? 3.15 : 1.8) * (0.8 + this.distance * 0.2);
       px = v.x - fx * d;
       pz = v.z - fz * d;
       py = Math.max(v.y + h, floorY + 0.8);
-      lx = v.x + fx * 3;
-      ly = v.y + (this.mode === 0 ? 1.1 : 0.9);
-      lz = v.z + fz * 3;
+      const ahead = this.mode === 0 ? 5 : 3;
+      lx = v.x + fx * ahead;
+      ly = v.y + (this.mode === 0 ? 1.0 : 0.9);
+      lz = v.z + fz * ahead;
       if (!this.initialized) {
         this.pos.set(px, py, pz);
         this.look.set(lx, ly, lz);
@@ -81,7 +83,7 @@ export class CameraRig {
     this.initialized = true;
     cam.position.copy(this.pos);
     cam.lookAt(this.look);
-    const fov = (this.mode === 2 ? 78 : 68) + speedK * 10;
+    const fov = (this.mode === 2 ? 78 : this.mode === 0 ? 62 : 68) + speedK * 9;
     this.fov += (fov - this.fov) * k(3);
     if (Math.abs(cam.fov - this.fov) > 0.01) {
       cam.fov = this.fov;

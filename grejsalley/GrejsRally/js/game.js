@@ -17,19 +17,22 @@ import { getWorld, carVisual } from './world.js';
 import { createCar } from './render/carModel.js';
 import { CameraRig } from './render/cameraRig.js';
 import { Particles, SkidMarks, Snowfall } from './render/effects.js';
-import { getQuality, onResize } from './render/renderer.js';
+import { getQuality, onResize, setDynamicScale, getDynamicScale } from './render/renderer.js';
 import { inputMask, pollActions, clearInput } from './input.js';
 import { sfx, startEngine, updateEngine, stopEngine, startMusic, stopMusic } from './audio.js';
 import { createHud } from './ui/hud.js';
+import { wantsTouch, createTouchControls } from './ui/touch.js';
 import { account } from './account.js';
 
 const COUNT_STEP = 0.7; // sekunder pr. tal i nedtællingen
 
 const SMOKE = {
   asphalt: '#d9d9dc', gravel: '#c9b08a', dirt: '#8a6a4a', snow: '#f4f7fb', ice: '#e6f4fb',
+  grass: '#9bb06a', mud: '#5e4834', sand: '#dcae7e', deepsnow: '#f4f7fb',
 };
 const SKID = {
   asphalt: '#0c0c0e', gravel: '#5e4a30', dirt: '#3a2a1a', snow: '#8d9aab', ice: '#9fb8c8',
+  grass: '#3f5a26', mud: '#2e2014', sand: '#9a6a40', deepsnow: '#b9c6d6',
 };
 
 /** Simulerer en ghost-replay helt igennem og gemmer en frame pr. tick. */
@@ -95,10 +98,15 @@ export class RaceSession {
 
     this.hud = createHud(this.def, {
       onPause: () => this.togglePause(),
+      onRestart: () => { if (!this.paused && !this.resultsShown) this.restart(); },
+      pbMs: account.personalBest(opts.trackId),
       ghostLabel: this.ghost && this.settings.ghost ? opts.ghostLabel || this.ghost.username : null,
       minimap: this.settings.minimap,
       showFps: this.settings.showFps,
     });
+
+    // Touch-styring (mobil/tablet) - vises automatisk på touch-skærme.
+    this.touch = wantsTouch(this.settings.touchControls) ? createTouchControls({ opacity: this.settings.touchOpacity || 0.55 }) : null;
 
     this.runToken = null;
     this.fetchToken();
@@ -137,6 +145,7 @@ export class RaceSession {
     this.w.visual.gates.forEach((g, k) => this.w.visual.setGateState(k, k === 0 ? 'next' : 'idle'));
     if (this.resultsEl) { this.resultsEl.remove(); this.resultsEl = null; }
     this.hud.hide(false);
+    if (this.touch) this.touch.setVisible(true);
     clearInput();
     if (!this.runToken) this.fetchToken();
   }
@@ -144,6 +153,7 @@ export class RaceSession {
   togglePause(force) {
     if (this.ended || this.state === 'finished') return;
     this.paused = force !== undefined ? force : !this.paused;
+    if (this.touch) this.touch.setVisible(!this.paused);
     if (this.paused) {
       this.pauseEl = this.opts.onPause ? this.opts.onPause(this) : null;
     } else if (this.pauseEl) {
@@ -171,9 +181,17 @@ export class RaceSession {
     updateEngine(this.sim.car.speed, (this.lastMask & IN.THROTTLE) !== 0 && this.state === 'racing', this.slipAmount || 0,
       SURFACES[this.sim.car.surf].key, !this.sim.car.ground, this.paused);
     this.updateVisuals(dt);
-    if (this.settings.showFps) {
-      this.fpsAcc += dt; this.fpsN++;
-      if (this.fpsAcc > 0.5) { this.hud.fps(Math.round(this.fpsN / this.fpsAcc)); this.fpsAcc = 0; this.fpsN = 0; }
+    this.fpsAcc += dt; this.fpsN++;
+    if (this.fpsAcc > 1) {
+      const fps = this.fpsN / this.fpsAcc;
+      if (this.settings.showFps) this.hud.fps(Math.round(fps));
+      // Dynamisk opløsning: stabil billedrate foretrækkes frem for skarphed.
+      if (this.settings.dynamicRes !== false && !this.paused && document.visibilityState === 'visible') {
+        const cur = getDynamicScale();
+        if (fps < 45) setDynamicScale(cur * (fps < 30 ? 0.85 : 0.92));
+        else if (fps > 57 && cur < 1) setDynamicScale(cur + 0.04);
+      }
+      this.fpsAcc = 0; this.fpsN = 0;
     }
   }
 
@@ -238,7 +256,7 @@ export class RaceSession {
       sfx.respawn();
       this.skids.lift(0); this.skids.lift(1);
       this.rig.reset();
-      this.hud.hint('Respawn ved sidste checkpoint', 1500);
+      this.hud.hint(sim.oob ? 'Uden for banen - tilbage til sidste checkpoint' : 'Respawn ved sidste checkpoint', 1800);
     }
     if (car.impact > 4) {
       sfx.impact(car.impact);
@@ -278,6 +296,7 @@ export class RaceSession {
       if (this.ended || this.sim.finishMs !== run.timeMs || this.state !== 'finished') return;
       this.resultsShown = true;
       this.hud.hide(true);
+      if (this.touch) this.touch.setVisible(false);
       this.opts.onResults && this.opts.onResults(run, this);
     }, 1500);
   }
@@ -328,6 +347,7 @@ export class RaceSession {
     const floor = this.w.visual.terrainHeight(this.camera.position.x, this.camera.position.z);
     this.rig.update(this.paused ? 0.0001 : dt, v, Math.max(floor, v.y - 2));
     this.w.world.update(this.car.group.position);
+    this.w.visual.update(this.camera.position);
 
     // HUD
     if (this.state === 'racing') this.hud.setTime(this.sim.timeMs + Math.round(a * DT * 1000));
@@ -390,8 +410,8 @@ export class RaceSession {
   emitImpact(car) {
     const col = new THREE.Color('#ffb347');
     const n = Math.min(30, Math.floor(car.impact * 2));
-    const side = car.q.lat > 0 ? 1 : -1;
-    const ex = car.x + -car.q.tz * side * 1.0, ez = car.z + car.q.tx * side * 1.0;
+    const sp = Math.max(1, car.speed);
+    const ex = car.x - (car.vx / sp) * 1.0, ez = car.z - (car.vz / sp) * 1.0;
     for (let i = 0; i < n; i++) {
       this.particles.emit(ex, car.y + 0.5, ez, car.vx * 0.3 + (Math.random() - 0.5) * 8, 2 + Math.random() * 5, car.vz * 0.3 + (Math.random() - 0.5) * 8,
         { color: col, size: 0.25, life: 0.5, grow: 0, alpha: 1, drag: 0.5, gravity: 18 });
@@ -404,6 +424,7 @@ export class RaceSession {
     stopEngine();
     this.offResize();
     this.hud.destroy();
+    if (this.touch) this.touch.destroy();
     if (this.pauseEl) this.pauseEl.remove();
     if (this.resultsEl) this.resultsEl.remove();
     this.scene.remove(this.car.group, this.particles.points, this.skids.mesh);

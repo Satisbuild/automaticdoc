@@ -31,61 +31,93 @@ function speckle(g, w, h, n, colors, rand, size = 2) {
   }
 }
 
-/** Vejtekstur: u går på tværs af vejen (0 = venstre kant), v langs vejen. */
-export function roadTexture(surface) {
-  const key = 'road:' + surface;
+/** Vejtekstur: u går på tværs af vejen (0 = venstre kant), v langs vejen.
+    trail = smal sti (smutvej): dybe hjulspor og græs i midten. */
+export function roadTexture(surface, trail = false, edge = null) {
+  const key = 'road:' + surface + (trail ? ':trail' : '') + (edge ? ':' + edge : '');
+  // Kantfarve: miljøets rabat (edge = '#rrggbb'), ellers græsgrøn.
+  const tint = (col) => {
+    if (!edge) return col;
+    const a = col.match(/([\d.]+)\)$/);
+    const n = parseInt(edge.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a ? a[1] : 1})`;
+  };
   if (cache.has(key)) return cache.get(key);
   const W = 256, H = 512;
   const [c, g] = canvas(W, H);
-  const rand = rng(surface.length * 977);
+  const rand = rng(surface.length * 977 + (trail ? 13 : 0));
+  const ruts = (col, w = 0.15) => {
+    g.fillStyle = col;
+    g.fillRect(W * 0.2, 0, W * w, H);
+    g.fillRect(W * (0.8 - w), 0, W * w, H);
+  };
+  const softEdges = (col, width) => {
+    // uregelmæssig kant, der glider over i rabatten
+    g.fillStyle = tint(col);
+    for (let y = 0; y < H; y += 4) {
+      const a = width * (0.6 + rand() * 0.8), b = width * (0.6 + rand() * 0.8);
+      g.fillRect(0, y, a, 4);
+      g.fillRect(W - b, y, b, 4);
+    }
+  };
   if (surface === 'asphalt') {
-    g.fillStyle = '#3a3c41';
+    g.fillStyle = '#4a4d52';
     g.fillRect(0, 0, W, H);
-    speckle(g, W, H, 9000, ['#2f3135', '#45474d', '#34363a', '#4c4e54'], rand, 2);
-    // dækspor
-    g.fillStyle = 'rgba(20,20,22,0.18)';
-    g.fillRect(W * 0.22, 0, W * 0.14, H);
-    g.fillRect(W * 0.64, 0, W * 0.14, H);
-    // kantlinjer + stiplet midte
-    g.fillStyle = '#e9e9e4';
-    g.fillRect(6, 0, 7, H);
-    g.fillRect(W - 13, 0, 7, H);
-    g.fillStyle = '#f2c230';
-    for (let y = 0; y < H; y += 128) g.fillRect(W / 2 - 3, y + 16, 6, 64);
+    speckle(g, W, H, 12000, ['#3f4247', '#55585e', '#45484d', '#5c5f65', '#393b40'], rand, 2);
+    // reparationer og slid
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = `rgba(30,32,36,${0.12 + rand() * 0.12})`;
+      g.fillRect(rand() * W * 0.8, rand() * H, 20 + rand() * 50, 30 + rand() * 90);
+    }
+    ruts('rgba(28,29,32,0.16)', 0.14);
+    // hvide kantlinjer + stiplet hvid midterlinje (landevej)
+    g.fillStyle = '#f1f1ec';
+    g.fillRect(9, 0, 8, H);
+    g.fillRect(W - 17, 0, 8, H);
+    for (let y = 0; y < H; y += 128) g.fillRect(W / 2 - 3, y + 20, 6, 58);
   } else if (surface === 'gravel') {
-    g.fillStyle = '#9d8463';
+    g.fillStyle = '#b29a74';
     g.fillRect(0, 0, W, H);
-    speckle(g, W, H, 14000, ['#8a7253', '#b09775', '#7a6448', '#c2aa86', '#6d5a42'], rand, 2.5);
-    g.fillStyle = 'rgba(80,62,40,0.22)';
-    g.fillRect(W * 0.2, 0, W * 0.16, H);
-    g.fillRect(W * 0.64, 0, W * 0.16, H);
+    speckle(g, W, H, 16000, ['#a08660', '#c4ad88', '#8e7655', '#d2bd99', '#7d6849'], rand, 2.5);
+    ruts('rgba(95,75,50,0.28)', 0.15);
+    speckle(g, W * 0.12, H, 1500, ['#8e7655', '#6d5a42'], rand, 4);
+    if (trail) { g.fillStyle = tint('rgba(110,150,60,0.45)'); g.fillRect(W * 0.42, 0, W * 0.16, H); }
+    softEdges('rgba(120,140,70,0.35)', 10);
   } else if (surface === 'dirt') {
-    g.fillStyle = '#6e5238';
+    g.fillStyle = '#7b5c3e';
     g.fillRect(0, 0, W, H);
-    speckle(g, W, H, 11000, ['#5e4530', '#7d5f42', '#53402c', '#8a6b4c'], rand, 3);
-    g.fillStyle = 'rgba(40,28,18,0.3)';
-    g.fillRect(W * 0.2, 0, W * 0.15, H);
-    g.fillRect(W * 0.65, 0, W * 0.15, H);
-    g.fillStyle = 'rgba(70,110,40,0.35)';
-    g.fillRect(0, 0, 10, H);
-    g.fillRect(W - 10, 0, 10, H);
+    speckle(g, W, H, 12000, ['#6a4e34', '#8a6a4a', '#5e4530', '#97775a'], rand, 3);
+    ruts('rgba(45,32,20,0.35)', 0.16);
+    if (trail) { g.fillStyle = tint('rgba(90,130,50,0.55)'); g.fillRect(W * 0.4, 0, W * 0.2, H); if (!edge) speckle(g, W, H, 600, ['#5b8a36', '#6f9c40'], rand, 3); }
+    softEdges('rgba(80,120,45,0.5)', 14);
+  } else if (surface === 'mud') {
+    g.fillStyle = '#4e3a28';
+    g.fillRect(0, 0, W, H);
+    speckle(g, W, H, 9000, ['#43311f', '#5c4530', '#3a2a1a', '#66503a'], rand, 4);
+    for (let i = 0; i < 30; i++) {
+      g.fillStyle = 'rgba(30,22,14,0.5)';
+      g.beginPath(); g.ellipse(rand() * W, rand() * H, 10 + rand() * 25, 6 + rand() * 18, rand() * 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(150,170,190,0.18)'; // vandpytter
+      g.beginPath(); g.ellipse(rand() * W, rand() * H, 6 + rand() * 14, 4 + rand() * 9, rand() * 3, 0, Math.PI * 2); g.fill();
+    }
+    ruts('rgba(25,18,10,0.45)', 0.17);
+    softEdges('rgba(70,100,40,0.55)', 16);
   } else if (surface === 'snow') {
-    g.fillStyle = '#e8eef5';
+    g.fillStyle = '#e9eff6';
     g.fillRect(0, 0, W, H);
-    speckle(g, W, H, 7000, ['#dce5ef', '#f6f9fc', '#cfd9e6'], rand, 3);
-    g.fillStyle = 'rgba(150,165,190,0.35)';
-    g.fillRect(W * 0.2, 0, W * 0.15, H);
-    g.fillRect(W * 0.65, 0, W * 0.15, H);
+    speckle(g, W, H, 7000, ['#dce5ef', '#f7fafd', '#cfd9e6'], rand, 3);
+    ruts('rgba(140,155,180,0.38)', 0.15);
+    speckle(g, W, H, 900, ['#b9c5d4'], rand, 2);
   } else {
     // is
     const grd = g.createLinearGradient(0, 0, W, H);
-    grd.addColorStop(0, '#bfe3f2');
-    grd.addColorStop(0.5, '#d9f1fa');
-    grd.addColorStop(1, '#b4dbec');
+    grd.addColorStop(0, '#a9d6ea');
+    grd.addColorStop(0.5, '#cdebf7');
+    grd.addColorStop(1, '#9fcfe4');
     g.fillStyle = grd;
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,255,255,0.6)';
-    for (let i = 0; i < 60; i++) {
+    g.strokeStyle = 'rgba(255,255,255,0.65)';
+    for (let i = 0; i < 70; i++) {
       g.lineWidth = 0.5 + rand() * 1.5;
       g.beginPath();
       const x = rand() * W, y = rand() * H;
@@ -93,97 +125,72 @@ export function roadTexture(surface) {
       g.lineTo(x + (rand() - 0.5) * 80, y + (rand() - 0.5) * 120);
       g.stroke();
     }
+    softEdges('rgba(240,246,252,0.8)', 12);
   }
   const t = tex(c);
   cache.set(key, t);
   return t;
 }
 
-/** Barrieretekstur (gentages langs banen). */
-export function barrierTexture(kind) {
-  const key = 'barrier:' + kind;
+/** Skilte: 'left'/'right' (pile ved skarpe sving), 'shortcut' (smutvej). */
+export function signTexture(kind) {
+  const key = 'sign:' + kind;
   if (cache.has(key)) return cache.get(key);
-  const [c, g] = canvas(256, 64);
-  const rand = rng(kind.length * 131);
-  if (kind === 'stripes') {
-    for (let i = 0; i < 4; i++) {
-      g.fillStyle = i % 2 ? '#f2f2f2' : '#d81e2c';
-      g.fillRect(i * 64, 0, 64, 64);
-    }
-  } else if (kind === 'tires') {
-    g.fillStyle = '#1b1b1d';
-    g.fillRect(0, 0, 256, 64);
-    for (let x = 0; x < 256; x += 32) {
-      g.fillStyle = '#2a2a2d';
-      g.beginPath();
-      g.arc(x + 16, 32, 14, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#111';
-      g.beginPath();
-      g.arc(x + 16, 32, 6, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = '#ff5a1f';
-    g.fillRect(0, 24, 256, 6);
-  } else if (kind === 'wood') {
-    g.fillStyle = '#6b4a2b';
-    g.fillRect(0, 0, 256, 64);
-    for (let y = 0; y < 64; y += 21) {
-      g.fillStyle = y % 2 ? '#7c5734' : '#5d3f24';
-      g.fillRect(0, y, 256, 18);
-    }
-    speckle(g, 256, 64, 600, ['#4c331c', '#8a6640'], rand, 2);
-    g.fillStyle = '#3d2814';
-    for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 8, 64);
-  } else if (kind === 'chevron') {
-    g.fillStyle = '#8e9196';
-    g.fillRect(0, 0, 256, 64);
-    speckle(g, 256, 64, 1500, ['#7d8085', '#a0a3a8'], rand, 2);
-    g.fillStyle = '#1a1a1a';
-    g.fillRect(0, 18, 256, 28);
-    g.fillStyle = '#ffcf3f';
-    for (let x = -32; x < 256; x += 32) {
-      g.beginPath();
-      g.moveTo(x, 18); g.lineTo(x + 14, 18); g.lineTo(x + 28, 32); g.lineTo(x + 14, 46); g.lineTo(x, 46); g.lineTo(x + 14, 32);
-      g.fill();
-    }
-  } else if (kind === 'snow') {
-    g.fillStyle = '#eef3f8';
-    g.fillRect(0, 0, 256, 64);
-    speckle(g, 256, 64, 1500, ['#dfe7f0', '#ffffff', '#d3dde9'], rand, 3);
-    g.fillStyle = '#ff5a1f';
-    for (let x = 0; x < 256; x += 128) g.fillRect(x + 60, 0, 6, 64);
-  } else if (kind === 'rock') {
-    g.fillStyle = '#9a5a35';
-    g.fillRect(0, 0, 256, 64);
-    speckle(g, 256, 64, 3000, ['#86492a', '#ab6a42', '#7a4024', '#b97a50'], rand, 4);
-    g.fillStyle = 'rgba(0,0,0,0.15)';
-    for (let y = 8; y < 64; y += 14) g.fillRect(0, y, 256, 2);
-  } else if (kind === 'neon') {
-    g.fillStyle = '#1b1d27';
-    g.fillRect(0, 0, 256, 64);
-    g.fillStyle = '#25e8ff';
-    g.fillRect(0, 26, 256, 8);
-    g.fillStyle = '#ff3d9a';
-    for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 4, 64);
+  const [c, g] = canvas(256, 128);
+  if (kind === 'shortcut') {
+    g.fillStyle = '#7a5434';
+    g.fillRect(0, 0, 256, 128);
+    g.fillStyle = '#8f6640';
+    for (let y = 0; y < 128; y += 32) g.fillRect(0, y + 2, 256, 26);
+    g.fillStyle = '#ffe9c2';
+    g.font = '700 46px Rajdhani, "Segoe UI", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('GENVEJ →', 128, 66);
   } else {
-    g.fillStyle = '#888';
-    g.fillRect(0, 0, 256, 64);
+    g.fillStyle = '#ff5a1f';
+    g.fillRect(0, 0, 256, 128);
+    g.fillStyle = '#ffffff';
+    const dir = kind === 'left' ? -1 : 1;
+    for (let k = 0; k < 3; k++) {
+      const x0 = 128 + (k - 1) * 70;
+      g.beginPath();
+      g.moveTo(x0 - dir * 22, 18); g.lineTo(x0 - dir * 2, 18); g.lineTo(x0 + dir * 28, 64); g.lineTo(x0 - dir * 2, 110); g.lineTo(x0 - dir * 22, 110); g.lineTo(x0 + dir * 8, 64);
+      g.closePath(); g.fill();
+    }
   }
-  const t = tex(c);
+  const t = tex(c, { repeat: false });
   cache.set(key, t);
   return t;
 }
 
-export function curbTexture() {
-  if (cache.has('curb')) return cache.get('curb');
-  const [c, g] = canvas(32, 128);
-  for (let i = 0; i < 4; i++) {
-    g.fillStyle = i % 2 ? '#f2f2f2' : '#d81e2c';
-    g.fillRect(0, i * 32, 32, 32);
+/** GrejsRally-logo til startportalen. */
+export function logoTexture() {
+  if (cache.has('logo')) return cache.get('logo');
+  const [c, g] = canvas(1024, 192);
+  const grd = g.createLinearGradient(0, 0, 0, 192);
+  grd.addColorStop(0, '#16181e');
+  grd.addColorStop(1, '#0b0c10');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 1024, 192);
+  g.fillStyle = '#ff5a1f';
+  g.fillRect(0, 0, 1024, 12);
+  g.fillRect(0, 180, 1024, 12);
+  // ternet flag-stribe i siderne
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 4; x++) {
+    g.fillStyle = (x + y) % 2 ? '#f4f4f4' : '#111';
+    g.fillRect(16 + x * 22, 30 + y * 22, 22, 22);
+    g.fillRect(1024 - 104 + x * 22, 30 + y * 22, 22, 22);
   }
-  const t = tex(c);
-  cache.set('curb', t);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = 'italic 800 118px Rajdhani, "Segoe UI", sans-serif';
+  g.fillStyle = '#ffffff';
+  g.fillText('GREJS', 400, 100);
+  g.fillStyle = '#ff5a1f';
+  g.fillText('RALLY', 668, 100);
+  const t = tex(c, { repeat: false });
+  cache.set('logo', t);
   return t;
 }
 

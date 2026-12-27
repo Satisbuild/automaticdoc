@@ -115,5 +115,5 @@ export function fmtDuration(sec) {
   return `${sec} s`;
 }
 
-export const surfaceName = { asphalt: 'Asfalt', gravel: 'Grus', dirt: 'Jord', snow: 'Sne', ice: 'Is' };
+export const surfaceName = { asphalt: 'Asfalt', gravel: 'Grus', dirt: 'Jord', snow: 'Sne', ice: 'Is', grass: 'Græs', mud: 'Mudder', sand: 'Sand', deepsnow: 'Dyb sne' };
 export const medalName = { gold: 'Guld', silver: 'Sølv', bronze: 'Bronze' };

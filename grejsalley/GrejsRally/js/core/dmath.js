@@ -109,3 +109,21 @@ export function hashString(str) {
   }
   return h >>> 0;
 }
+
+/** Heltals-hash af et gitterpunkt -> [0, 1). Kun heltalsoperationer (deterministisk). */
+export function hash2(ix, iz, seed) {
+  let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iz | 0, 668265263) ^ Math.imul(seed | 0, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+/** Glat værdistøj i [0, 1) med kubisk interpolation (deterministisk). */
+export function valueNoise(x, z, seed) {
+  const xi = Math.floor(x), zi = Math.floor(z);
+  const xf = x - xi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), w = zf * zf * (3 - 2 * zf);
+  const a = hash2(xi, zi, seed), b = hash2(xi + 1, zi, seed);
+  const c = hash2(xi, zi + 1, seed), d = hash2(xi + 1, zi + 1, seed);
+  return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+}

@@ -11,7 +11,8 @@
    så serveren kan genberegne et løb ud fra de optagede input.
    ===================================================================== */
 import { dsin, dcos, clamp, sign, wrapAngle } from './dmath.js';
-import { SURFACES, makeQuery, queryTrack } from './track.js';
+import { makeQuery, queryTrack, prepareTrack } from './track.js';
+import { collideScenery } from './scenery.js';
 
 export const TICK_HZ = 120;
 export const DT = 1 / TICK_HZ;
@@ -66,15 +67,15 @@ export const PHYSICS = Object.freeze({
   launchEps: 0.04, // m - hvor meget vejen skal falde væk, før bilen letter
   hardLanding: 13, // m/s lodret fart, hvor en landing koster fart
 
-  carHalfWidth: 1.0,
-  wallRestitution: 0.18,
-  wallFriction: 0.22,
+  // Forhindringer (træer, sten, huse) - der er ingen vægge langs vejen.
+  hitRestitution: 0.2,
+  hitFriction: 0.25,
 });
 
 /** Simulerer én bil på én bane. Har bevidst ingen bil-id/udseende-parametre. */
 export class CarSim {
   constructor(track, steerSens = 1) {
-    this.track = track;
+    this.track = prepareTrack(track);
     this.sens = clamp(steerSens, 0.5, 1.5);
     this.q = makeQuery();
     this.reset(track.startIndex);
@@ -95,13 +96,13 @@ export class CarSim {
     this.driftTicks = 0;
     this.idx = Math.max(0, Math.min(i, t.n - 2));
     this.airTicks = 0;
-    this.impact = 0; // styrke af seneste vægkollision (m/s), til lyd/effekter
+    this.impact = 0; // styrke af seneste kollision (m/s), til lyd/effekter
     this.landing = 0; // lodret fart ved seneste landing
     this.slip = 0;
     this.latAccel = 0;
     this.lonAccel = 0;
     this.vF = 0;
-    queryTrack(t, this.x, this.z, this.idx, this.q);
+    queryTrack(t, this.x, this.z, this.q);
     this.idx = this.q.idx;
     this.s = this.q.s;
     this.surf = this.q.surf;
@@ -134,12 +135,11 @@ export class CarSim {
     this.landing = 0;
 
     if (this.ground) {
-      const S = SURFACES[this.surf];
-      const mu = S.grip;
-      // Vejens hældning projiceret på bilens akser (gravitation ned ad bakke).
-      const ttx = q.tx, ttz = q.tz, trx = -q.tz, trz = q.tx;
-      const gradF = q.slope * (fx * ttx + fz * ttz) + q.bank * (fx * trx + fz * trz);
-      const gradR = q.slope * (rx * ttx + rz * ttz) + q.bank * (rx * trx + rz * trz);
+      // Underlagets egenskaber er allerede blandet glidende (vej -> rabat -> terræn).
+      const mu = q.grip;
+      // Underlagets hældning projiceret på bilens akser (gravitation ned ad bakke).
+      const gradF = q.gx * fx + q.gz * fz;
+      const gradR = q.gx * rx + q.gz * rz;
 
       // ---- Langs bilen ----
       let drive = 0; // motor (kan skifte fortegn)
@@ -147,20 +147,21 @@ export class CarSim {
       if (thr) {
         if (vF >= -0.5) {
           const r = vF / P.topSpeed;
-          drive += P.engineAccel * S.traction * Math.max(0, 1 - r * r);
+          drive += P.engineAccel * q.traction * Math.max(0, 1 - r * r);
         } else resist += P.brakeDecel * mu;
       }
       if (brk) {
         if (vF > 0.5) resist += P.brakeDecel * (0.55 + 0.45 * mu);
         else if (!thr) {
           const r = -vF / P.reverseTop;
-          drive -= P.reverseAccel * S.traction * Math.max(0, 1 - r * r);
+          drive -= P.reverseAccel * q.traction * Math.max(0, 1 - r * r);
         }
       }
       if (hb) resist += P.handbrakeDecel;
       if (!thr && !brk) resist += P.coastDrag;
-      resist += P.rollingDrag * S.drag + P.airDrag * vF * vF;
       const sp = Math.abs(vF);
+      // Græs, mudder, sand osv.: fartafhængig modstand -> bilen mister fart gradvist.
+      resist += P.rollingDrag * q.drag + P.airDrag * vF * vF + q.slow * sp;
       if (sp > P.topSpeed) resist += P.overspeedDrag * (sp - P.topSpeed) * (sp - P.topSpeed);
 
       const vBefore = vF;
@@ -227,8 +228,17 @@ export class CarSim {
     // ---- Position ----
     this.x += this.vx * dt;
     this.z += this.vz * dt;
-    queryTrack(this.track, this.x, this.z, this.idx, q);
-    const groundY = q.gap ? -1e9 : q.y;
+    // Træer, sten og bygninger (kun uden for vejen - der er ingen bander).
+    if (this.y > -1e8) {
+      const hit = collideScenery(this.track, this, P.hitRestitution, P.hitFriction);
+      if (hit > 0) {
+        this.impact = hit;
+        this.yawRate *= 0.5;
+        if (hit > 6) this.drift = false;
+      }
+    }
+    queryTrack(this.track, this.x, this.z, q);
+    const groundY = q.hole ? -1e9 : q.y;
 
     if (this.ground) {
       const yBall = this.y + this.vy * dt - 0.5 * P.gravity * dt * dt;
@@ -258,27 +268,6 @@ export class CarSim {
           this.vx *= 1 - loss; this.vz *= 1 - loss;
         }
       }
-    }
-
-    // ---- Banegrænser (vægge langs hele banen) ----
-    const limit = q.w - P.carHalfWidth;
-    if (q.lat > limit || q.lat < -limit) {
-      const side = q.lat > 0 ? 1 : -1;
-      const pen = (q.lat > 0 ? q.lat : -q.lat) - limit;
-      const nx = -q.tz * side, nz = q.tx * side; // udad
-      this.x -= nx * pen;
-      this.z -= nz * pen;
-      const vn = this.vx * nx + this.vz * nz;
-      if (vn > 0) {
-        this.vx -= (1 + P.wallRestitution) * vn * nx;
-        this.vz -= (1 + P.wallRestitution) * vn * nz;
-        const keep = 1 - P.wallFriction * clamp(vn / 12, 0, 1);
-        this.vx *= keep; this.vz *= keep;
-        this.yawRate *= 0.5;
-        this.impact = vn;
-        if (vn > 6) this.drift = false;
-      }
-      queryTrack(this.track, this.x, this.z, q.idx, q);
     }
 
     this.idx = q.idx;

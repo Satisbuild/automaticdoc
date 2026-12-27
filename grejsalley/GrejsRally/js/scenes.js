@@ -60,6 +60,7 @@ export class MenuScene {
     this.camera.position.z += (tz - this.camera.position.z) * k;
     this.camera.lookAt(v.x, v.y + 0.9, v.z);
     this.w.world.update(this.car.group.position);
+    this.w.visual.update(this.camera.position);
   }
 
   destroy() {

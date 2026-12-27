@@ -452,7 +452,8 @@ export function settingsPanel(app, { inRace = false } = {}) {
   const body = h('div');
   const sections = {
     Grafik: () => [
-      row('Grafikkvalitet', 'Skygger, antal træer, terrændetaljer og partikler', seg('quality', Object.entries(QUALITY).map(([k, q]) => [k, q.label]), () => app.applyGraphics(true))),
+      row('Grafikkvalitet', 'Skygger, antal træer, terrændetaljer og partikler', seg('quality', [['auto', 'Auto'], ...Object.entries(QUALITY).map(([k, q]) => [k, q.label])], () => app.applyGraphics(true))),
+      row('Dynamisk opløsning', 'Sænker opløsningen midlertidigt, hvis billedraten falder (stabil FPS)', toggle('dynamicRes')),
       row('Renderingsopløsning', 'Lavere giver flere billeder pr. sekund', slider('renderScale', 0.5, 1, 0.05, pct, () => app.applyGraphics(false))),
       row('Fuld skærm', 'Også med F11', h('div.r', btn('Skift fuld skærm', () => app.toggleFullscreen(), 'small'))),
       row('Minikort', 'Vis banekort under løbet', toggle('minimap')),
@@ -468,6 +469,8 @@ export function settingsPanel(app, { inRace = false } = {}) {
     Styring: () => {
       const rows = [
         row('Styringsfølsomhed', 'Hvor hurtigt rattet drejer. Gemmes i replayen, så tiden kan valideres.', slider('steerSens', 0.5, 1.5, 0.1, (v) => v.toFixed(1))),
+        row('Touch-knapper', 'Knapper på skærmen til mobil og tablet. Auto = kun på touch-skærme.', seg('touchControls', [['auto', 'Auto'], ['on', 'Til'], ['off', 'Fra']])),
+        row('Knappernes synlighed', 'Gennemsigtighed for touch-knapperne', slider('touchOpacity', 0.2, 0.9, 0.05, pct)),
       ];
       const names = { throttle: 'Accelerér', brake: 'Brems / bak', left: 'Drej til venstre', right: 'Drej til højre', handbrake: 'Drift / håndbremse', respawn: 'Til sidste checkpoint', restart: 'Genstart banen', camera: 'Skift kamera', pause: 'Pause' };
       for (const [action, label] of Object.entries(names)) {
